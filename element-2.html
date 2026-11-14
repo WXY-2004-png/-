@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四象 × 塔罗花色 · 三牌阵占卜手账</title>
+<style>
+:root{--ink:#4a3f52;--accent:#7C3AED;--deep:#5B21B6;--soft:#F4EFFF;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background-color:#FAF6F2;background-image:radial-gradient(rgba(120,100,90,.10) 1.2px,transparent 1.2px);background-size:22px 22px;min-height:100vh;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+.hand{font-family:"KaiTi","STKaiti","楷体","Segoe Print","Comic Sans MS",cursive}
+.page{max-width:680px;margin:0 auto;padding:18px 14px 50px}
+.polaroid{background:#fff;padding:12px 12px 30px;box-shadow:0 10px 22px rgba(120,90,60,.22),0 2px 4px rgba(0,0,0,.12);transform:rotate(1.4deg);border-radius:4px;position:relative;margin-bottom:10px}
+.polaroid .ph{width:150px;height:auto;display:block;margin:0 auto}
+.polaroid .cap{text-align:center;font-family:"KaiTi","STKaiti","楷体",serif;font-size:15px;color:#8a7a5a;margin-top:8px}
+.tape{position:absolute;height:26px;border-radius:2px;box-shadow:0 2px 5px rgba(0,0,0,.12);opacity:.92}
+.tape.t1{width:120px;top:-12px;left:14px;background:rgba(190,150,230,.55);transform:rotate(-6deg)}
+.tape.t2{width:110px;top:-12px;right:14px;background:rgba(255,183,120,.6);transform:rotate(5deg)}
+.hero{text-align:center;margin:14px 0 16px}
+.hero h1{font-size:25px;font-weight:900;color:#5b4a6e;letter-spacing:2px}
+.hero .sub{font-family:"KaiTi","楷体",serif;color:#a089b0;margin-top:5px;font-size:15px}
+.stamp{display:inline-block;border:2.5px solid #7C3AED;color:#7C3AED;padding:2px 12px;border-radius:8px;transform:rotate(-7deg);font-weight:800;letter-spacing:3px;font-size:12.5px;box-shadow:inset 0 0 0 1.5px rgba(124,58,237,.35);margin:10px 0 4px}
+.card{background:#FFFDF8;border:2px dashed rgba(150,120,90,.36);border-radius:16px;padding:18px 16px;position:relative;box-shadow:0 6px 16px rgba(120,90,60,.10);margin:16px 0 26px}
+.card .tape.c{width:100px;top:-11px;left:18px;background:rgba(190,150,230,.5);transform:rotate(-5deg)}
+.card .qtag{position:absolute;top:-12px;right:16px;background:#fff;border:2px solid #7C3AED;color:#7C3AED;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:800;letter-spacing:1px}
+.sec-title{font-size:16px;font-weight:900;color:#5b4a6e;margin-bottom:12px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.sec-title .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;flex:0 0 auto}
+.sticky{background:#F2E8FF;display:inline-block;padding:5px 12px;transform:rotate(2deg);box-shadow:2px 3px 5px rgba(0,0,0,.10);font-family:"KaiTi","楷体",serif;font-size:14px;color:#6b4a9e;border-radius:3px}
+.map{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px;font-size:12.5px}
+.map span{background:#fff;border:1.5px dashed #d8c8ec;border-radius:8px;padding:3px 10px;font-weight:700;color:#6b5a86}
+.txt{font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mini{background:#fff;border-radius:12px;padding:10px 12px;border:1.5px solid #eee2f5}
+.mini .mt{font-size:12px;font-weight:800;color:#7C3AED;margin-bottom:4px}
+.mini .mc{font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:sticky;top:8px;z-index:20;background:rgba(250,246,242,.94);backdrop-filter:blur(8px);border-radius:16px;padding:8px;margin:8px 0 18px;box-shadow:0 4px 14px rgba(120,90,60,.14)}
+.tab{border:2px solid transparent;background:#fff;border-radius:12px;padding:8px 2px;font-size:12px;font-weight:800;cursor:pointer;color:#9a88a8;font-family:inherit;transition:.15s}
+.tab .e{font-size:20px;display:block;line-height:1;margin-bottom:2px}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--deep);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.panel{display:none}
+.panel.show{display:block;animation:pop .4s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) rotate(.5deg)}to{opacity:1;transform:none}}
+.cardshow{background:linear-gradient(135deg,#F3EAFF,#E9D8FD);border-radius:18px;padding:18px;text-align:center;border:2px dashed #d8c4f0;margin-bottom:6px;position:relative;overflow:hidden}
+.cardshow .big{font-size:50px;line-height:1}
+.cardshow .nm{font-size:20px;font-weight:900;color:#5b21b6;margin-top:5px;letter-spacing:2px}
+.cardshow .en{font-size:12.5px;color:#8a72b0;letter-spacing:1px}
+.hint{background:var(--soft);border-left:5px solid var(--accent);border-radius:10px;padding:11px 13px;font-size:13.5px;margin-top:6px}
+/* 抽牌 */
+.drawbtn{display:block;width:100%;background:#7C3AED;color:#fff;border:none;border-radius:16px;padding:15px;font-size:16px;font-weight:800;letter-spacing:2px;box-shadow:0 4px 0 #5B21B6;cursor:pointer;font-family:inherit;transition:.1s}
+.drawbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #5B21B6}
+.spread{display:none;margin-top:16px}
+.flipwrap{margin-bottom:16px}
+.flipwrap .plbl{font-size:12px;font-weight:800;color:#fff;background:var(--accent);display:inline-block;border-radius:6px;padding:2px 12px;letter-spacing:1px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.flip{perspective:1000px;height:248px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px;text-align:center;box-shadow:0 10px 22px rgba(90,60,120,.28)}
+.face-back{background:linear-gradient(160deg,#7C3AED 0%,#5B21B6 55%,#4C1D95 100%);border:3px solid #F5C518;box-shadow:inset 0 0 0 5px rgba(255,255,255,.14)}
+.face-back .bx{font-size:54px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:pulse 2.2s ease-in-out infinite}
+.face-back .btxt{color:#FFE082;font-weight:900;letter-spacing:3px;margin-top:10px;font-size:15px;text-shadow:0 2px 5px rgba(0,0,0,.4)}
+.face-back .star{position:absolute;color:#F5C518;font-size:15px;text-shadow:0 0 6px rgba(245,197,24,.9)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.face-front{background:linear-gradient(180deg,#fff 0%,#FBF5FF 100%);border:3px solid var(--accent);transform:rotateY(180deg);overflow:hidden}
+.face-front .f-suit{font-size:34px;line-height:1;margin-bottom:5px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.face-front .pname{font-size:17px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--accent),var(--deep));display:inline-block;border-radius:999px;padding:4px 16px;margin-bottom:8px;letter-spacing:1px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.face-front .pmean{font-size:13px;line-height:1.55;color:#4a3a52}
+.face-front .padv{font-size:12.5px;color:#8a6a50;font-style:italic;margin-top:8px;font-family:"KaiTi","楷体",serif}
+.footer{text-align:center;color:#a089b0;font-size:12px;margin-top:24px;line-height:1.9}
+.footer .rule{font-size:11px;opacity:.8;margin-top:8px;display:block}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div style="text-align:center">
+    <div class="polaroid" style="display:inline-block">
+      <div class="tape t1"></div><div class="tape t2"></div>
+      <svg class="ph" viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="240" height="200" fill="#F4EAFF"/>
+        <rect x="70" y="35" width="100" height="150" rx="10" fill="#7C3AED"/>
+        <rect x="78" y="43" width="84" height="134" rx="6" fill="#fff"/>
+        <text x="100" y="92" font-size="46">🪄</text>
+        <text x="182" y="88" font-size="26">🪙</text>
+        <text x="52" y="112" font-size="26">🗡️</text>
+        <text x="188" y="152" font-size="26">🍷</text>
+        <text x="54" y="168" font-size="26">🔮</text>
+      </svg>
+      <div class="cap">🃏 塔罗花色 · 占卜手账 🃏</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>四象 × 塔罗花色</h1>
+    <div class="sub">你的元素，对应哪一副牌？</div>
+    <div><span class="stamp">进阶解读</span></div>
+  </div>
+
+  <div class="card">
+    <div class="tape c"></div><div class="qtag">花色速查</div>
+    <div class="sec-title"><span class="dot"></span>塔罗四花色 ↔ 黄道四象</div>
+    <div class="map"><span>🔥 火 → 权杖</span><span>🌍 土 → 星币</span><span>💨 风 → 宝剑</span><span>💧 水 → 圣杯</span></div>
+    <p class="txt" style="margin-top:10px">塔罗小阿尔卡纳分四个花色，正好对应黄道四象。看懂自己的花色，就像拿到了理解自己的「钥匙」——先选你的元素吧。</p>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-el="fire"><span class="e">🔥</span>火·权杖</button>
+    <button class="tab" data-el="earth"><span class="e">🌍</span>土·星币</button>
+    <button class="tab" data-el="air"><span class="e">💨</span>风·宝剑</button>
+    <button class="tab" data-el="water"><span class="e">💧</span>水·圣杯</button>
+  </div>
+
+  <!-- 火 · 权杖 -->
+  <div class="panel show" id="p-fire">
+    <div class="cardshow"><div class="big">🪄</div><div class="nm">权杖 · Wands</div><div class="en">象征行动 · 热情 · 事业心</div></div>
+    <div class="card"><div class="tape c"></div><div class="qtag">详解</div>
+      <div class="sec-title"><span class="dot"></span>权杖的花色详解</div>
+      <p class="txt">权杖对应「火」，是塔罗里最<b>有冲劲、最愿意去闯</b>的花色。火象人（白羊、狮子、射手）抽到权杖，就像「燃料遇到火花」——行动力直接加倍。</p>
+      <div class="two">
+        <div class="mini"><div class="mt">🌞 正面特质</div><div class="mc">行动力、热情、创造力、敢于开始</div></div>
+        <div class="mini"><div class="mt">🌑 阴影面</div><div class="mc">冲动、三分钟热度、缺乏耐心</div></div>
+        <div class="mini" style="grid-column:1/3"><div class="mt">📍 对应人生领域</div><div class="mc">事业、目标、个人成长、生命力</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">本命牌</div>
+      <div class="sec-title"><span class="dot"></span>你的代表牌 · 权杖王牌</div>
+      <p class="txt"><b>权杖王牌（Ace of Wands）</b>——新的开始、灵感的火花。它代表一个充满能量的起点，是火象人的「本命牌」。当你需要勇气去启动一件事时，它在为你打气。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">成熟形态</div>
+      <div class="sec-title"><span class="dot"></span>宫廷牌 · 权杖王后</div>
+      <p class="txt"><b>权杖王后（Queen of Wands）</b>——自信、魅力、独立。她是火象能量成熟后的样子：不再只是横冲直撞，而是带着温暖和光芒，既感染别人，也照亮自己。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">互动</div>
+      <div class="sec-title"><span class="dot"></span>三牌阵 · 过去 · 现在 · 未来</div>
+      <p class="txt">心里默念一件你最关心的事，然后抽三张牌，看看权杖牌想对你说什么。</p>
+      <button class="drawbtn" onclick="draw('fire')">🔮 抽取我的三张牌</button>
+      <div class="spread" id="spread-fire"></div>
+    </div>
+  </div>
+
+  <!-- 土 · 星币 -->
+  <div class="panel" id="p-earth">
+    <div class="cardshow"><div class="big">🪙</div><div class="nm">星币 · Pentacles</div><div class="en">象征金钱 · 物质 · 安全感</div></div>
+    <div class="card"><div class="tape c"></div><div class="qtag">详解</div>
+      <div class="sec-title"><span class="dot"></span>星币的花色详解</div>
+      <p class="txt">星币对应「土」，是塔罗里最<b>务实、最看重结果</b>的花色。土象人（金牛、处女、摩羯）最懂星币的语言——踏实积累、稳稳变富。</p>
+      <div class="two">
+        <div class="mini"><div class="mt">🌞 正面特质</div><div class="mc">务实、可靠、会积累、有耐心</div></div>
+        <div class="mini"><div class="mt">🌑 阴影面</div><div class="mc">保守、偏物质、过于求稳</div></div>
+        <div class="mini" style="grid-column:1/3"><div class="mt">📍 对应人生领域</div><div class="mc">金钱、工作、健康、物质生活</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">本命牌</div>
+      <div class="sec-title"><span class="dot"></span>你的代表牌 · 星币王牌</div>
+      <p class="txt"><b>星币王牌（Ace of Pentacles）</b>——财富与机会的种子。它代表一个实在、可耕耘的开端，是土象人的「本命牌」。稳扎稳打，你会收获想要的果实。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">成熟形态</div>
+      <div class="sec-title"><span class="dot"></span>宫廷牌 · 星币王后</div>
+      <p class="txt"><b>星币王后（Queen of Pentacles）</b>——滋养、务实、慷慨。她是土象能量成熟后的样子：既能照顾好自己，也能温暖身边的人，把日子过得踏实又丰盛。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">互动</div>
+      <div class="sec-title"><span class="dot"></span>三牌阵 · 过去 · 现在 · 未来</div>
+      <p class="txt">心里默念一件你最关心的事，然后抽三张牌，看看星币牌想对你说什么。</p>
+      <button class="drawbtn" onclick="draw('earth')">🔮 抽取我的三张牌</button>
+      <div class="spread" id="spread-earth"></div>
+    </div>
+  </div>
+
+  <!-- 风 · 宝剑 -->
+  <div class="panel" id="p-air">
+    <div class="cardshow"><div class="big">🗡️</div><div class="nm">宝剑 · Swords</div><div class="en">象征思维 · 沟通 · 真相</div></div>
+    <div class="card"><div class="tape c"></div><div class="qtag">详解</div>
+      <div class="sec-title"><span class="dot"></span>宝剑的花色详解</div>
+      <p class="txt">宝剑对应「风」，是塔罗里最<b>聪明、也最锋利</b>的花色。风象人（双子、天秤、水瓶）的大脑就像一把锋利的剑，擅长分析、表达和判断。</p>
+      <div class="two">
+        <div class="mini"><div class="mt">🌞 正面特质</div><div class="mc">理性、聪明、善表达、判断力强</div></div>
+        <div class="mini"><div class="mt">🌑 阴影面</div><div class="mc">想太多、言辞锋利、过度冷静</div></div>
+        <div class="mini" style="grid-column:1/3"><div class="mt">📍 对应人生领域</div><div class="mc">思维、沟通、学习、决策</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">本命牌</div>
+      <div class="sec-title"><span class="dot"></span>你的代表牌 · 宝剑王牌</div>
+      <p class="txt"><b>宝剑王牌（Ace of Swords）</b>——清晰的思路、突破。它代表拨云见日、想通一件事的瞬间，是风象人的「本命牌」。真相浮现时，就是转机。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">成熟形态</div>
+      <div class="sec-title"><span class="dot"></span>宫廷牌 · 宝剑王后</div>
+      <p class="txt"><b>宝剑王后（Queen of Swords）</b>——独立、洞察、坦诚。她是风象能量成熟后的样子：清醒而有边界，既看得清真相，也懂得温柔地表达。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">互动</div>
+      <div class="sec-title"><span class="dot"></span>三牌阵 · 过去 · 现在 · 未来</div>
+      <p class="txt">心里默念一件你最关心的事，然后抽三张牌，看看宝剑牌想对你说什么。</p>
+      <button class="drawbtn" onclick="draw('air')">🔮 抽取我的三张牌</button>
+      <div class="spread" id="spread-air"></div>
+    </div>
+  </div>
+
+  <!-- 水 · 圣杯 -->
+  <div class="panel" id="p-water">
+    <div class="cardshow"><div class="big">🍷</div><div class="nm">圣杯 · Cups</div><div class="en">象征感情 · 情绪 · 爱</div></div>
+    <div class="card"><div class="tape c"></div><div class="qtag">详解</div>
+      <div class="sec-title"><span class="dot"></span>圣杯的花色详解</div>
+      <p class="txt">圣杯对应「水」，是塔罗里最<b>温柔、最有温度</b>的花色。水象人（巨蟹、天蝎、双鱼）天生懂圣杯——用心感受世界，共情力极强。</p>
+      <div class="two">
+        <div class="mini"><div class="mt">🌞 正面特质</div><div class="mc">温柔、共情、直觉敏锐、有爱</div></div>
+        <div class="mini"><div class="mt">🌑 阴影面</div><div class="mc">情绪化、敏感过度、容易依赖</div></div>
+        <div class="mini" style="grid-column:1/3"><div class="mt">📍 对应人生领域</div><div class="mc">感情、人际关系、情绪、艺术</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">本命牌</div>
+      <div class="sec-title"><span class="dot"></span>你的代表牌 · 圣杯王牌</div>
+      <p class="txt"><b>圣杯王牌（Ace of Cups）</b>——爱的流动、情感的开启。它代表一颗敞开的心，是水象人的「本命牌」。打开心扉，爱会流向你。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">成熟形态</div>
+      <div class="sec-title"><span class="dot"></span>宫廷牌 · 圣杯王后</div>
+      <p class="txt"><b>圣杯王后（Queen of Cups）</b>——温柔、共情、直觉。她是水象能量成熟后的样子：深情而不沉溺，用温柔的直觉去爱，也懂得守护自己的心。</p>
+    </div>
+    <div class="card"><div class="tape c"></div><div class="qtag">互动</div>
+      <div class="sec-title"><span class="dot"></span>三牌阵 · 过去 · 现在 · 未来</div>
+      <p class="txt">心里默念一件你最关心的事，然后抽三张牌，看看圣杯牌想对你说什么。</p>
+      <button class="drawbtn" onclick="draw('water')">🔮 抽取我的三张牌</button>
+      <div class="spread" id="spread-water"></div>
+    </div>
+  </div>
+
+  <div style="background:#FFFDF8;border:2px dashed #d8c4ec;border-radius:16px;padding:18px 16px;margin:18px 0 24px;box-shadow:0 6px 16px rgba(120,90,60,.08)">
+    <div style="font-size:16px;font-weight:900;color:#6b5438;margin-bottom:12px;letter-spacing:1px">📚 基础知识 · 三分钟看懂</div>
+    <div style="background:#F5F0FF;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75;margin-bottom:10px"><b style="color:#7C3AED">① 塔罗牌是什么？</b><br>塔罗牌共 78 张，分「大阿卡纳」22 张与「小阿卡纳」56 张。小阿卡纳又分四个花色——权杖、圣杯、宝剑、星币，分别对应火、水、风、土四元素，代表行动、情感、思维、物质四大人生领域。塔罗常被用作自我探索与「可能性推演」的工具，它描述的是能量流动，而非对未来的宿命判决。</div>
+    <div style="background:#FFF6E8;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75;margin-bottom:10px"><b style="color:#E8590C">② 星座四象是什么？</b><br>占星把 12 星座按元素分为四组，每组 3 个：火象（白羊、狮子、射手）、土象（金牛、处女、摩羯）、风象（双子、天秤、水瓶）、水象（巨蟹、天蝎、双鱼）。「四象」是描述性格与能量的古老象征语言——火象征生命力，土象征物质力，风象征智慧力，水象征情感力。</div>
+    <div style="background:#EAF4EA;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75"><b style="color:#4E7A22">③ 四元素如何对应塔罗花色？</b><br>火 ↔ 权杖（行动 · 热情 · 事业）｜土 ↔ 星币（金钱 · 现实 · 安全感）｜风 ↔ 宝剑（思维 · 沟通 · 决策）｜水 ↔ 圣杯（情感 · 直觉 · 关系）。看懂这个对应，就等于拿到了理解星座与塔罗共同的「钥匙」。</div>
+  </div>
+
+  <div class="footer">
+    四象 × 塔罗花色 · 完
+    <span class="rule">本内容为趣味性格参考，仅供娱乐，不构成任何医疗、投资、婚恋等专业建议。请理性看待，切勿迷信。</span>
+  </div>
+
+</div>
+
+<script>
+var THEMES = {
+  fire:  {accent:"#E8590C", deep:"#B9450A", soft:"#FFF3E0"},
+  earth: {accent:"#7CB342", deep:"#4E7A22", soft:"#F3F7E6"},
+  air:   {accent:"#6A82FB", deep:"#3D4DB8", soft:"#EEF2FF"},
+  water: {accent:"#4A90D9", deep:"#1F5C8F", soft:"#E8F4FD"}
+};
+function applyTheme(el){
+  var t = THEMES[el], r = document.documentElement.style;
+  r.setProperty('--accent', t.accent); r.setProperty('--deep', t.deep); r.setProperty('--soft', t.soft);
+  var tabs = document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle('active', tabs[i].getAttribute('data-el')===el); }
+  var panels = document.querySelectorAll('.panel');
+  for(var j=0;j<panels.length;j++){ panels[j].classList.toggle('show', panels[j].id==='p-'+el); }
+}
+var tabs = document.querySelectorAll('.tab');
+for(var k=0;k<tabs.length;k++){ tabs[k].addEventListener('click', function(){ applyTheme(this.getAttribute('data-el')); }); }
+applyTheme('fire');
+
+/* ===== 牌组 ===== */
+var DECK = {
+  fire: [
+    {n:"权杖王牌", m:"新的开始与灵感的火花，是启动新计划的好时机。", a:"想清楚方向，勇敢开个头。"},
+    {n:"权杖二", m:"规划与远见，你正站在十字路口展望下一步。", a:"把眼光放远，为未来做点布局。"},
+    {n:"权杖三", m:"扩张与等待，之前的努力即将看到成果。", a:"再坚持一下，收获就在前方。"},
+    {n:"权杖四", m:"庆祝与稳定，一个阶段的圆满值得庆贺。", a:"给自己一点肯定，稳住节奏。"},
+    {n:"权杖五", m:"竞争与磨合，意见碰撞带来张力。", a:"把竞争变成切磋，别演变成冲突。"},
+    {n:"权杖六", m:"胜利与认可，努力终于获得掌声与肯定。", a:"大方接受赞美，你值得被看见。"},
+    {n:"权杖七", m:"坚持立场、守住自己，面对压力不退缩。", a:"站住脚，属于你的别轻易让。"},
+    {n:"权杖八", m:"快速进展，事情开始加速向前推进。", a:"趁势而上，别错过这股动能。"},
+    {n:"权杖九", m:"警觉与坚持，最后的坚守里带着防备。", a:"保持韧性，但别把自己绷太紧。"},
+    {n:"权杖十", m:"负担过重、责任太多，感到疲惫。", a:"学会分担，别一个人扛下所有。"},
+    {n:"权杖侍从", m:"好奇与探索，带着热情去试新点子。", a:"大胆去学、去试，经验会积累。"},
+    {n:"权杖骑士", m:"热情冲动的行动派，充满干劲。", a:"冲劲要有，但也别横冲直撞。"},
+    {n:"权杖王后", m:"自信、魅力、独立，自带光芒。", a:"相信自己的吸引力。"},
+    {n:"权杖国王", m:"领导力与远见，有魄力做决定。", a:"用你的格局去带动他人。"}
+  ],
+  earth: [
+    {n:"星币王牌", m:"财富与机会的种子，一个实在的开端。", a:"抓住眼前的机会，落地执行。"},
+    {n:"星币二", m:"平衡与弹性，在多任务中找平衡。", a:"分清轻重缓急，稳住节奏。"},
+    {n:"星币三", m:"团队合作与技艺，靠专业被认可。", a:"把专长打磨到极致。"},
+    {n:"星币四", m:"守住成果与安全感，但也别太紧抓不放。", a:"存钱很好，也记得适当付出。"},
+    {n:"星币五", m:"匮乏与困顿，也提醒你学会求助与互助。", a:"别硬扛，开口求助不丢人。"},
+    {n:"星币六", m:"给予与接受的平衡，资源在流动。", a:"大方一点，能量才会循环。"},
+    {n:"星币七", m:"耐心与评估，静待耕耘后的成果。", a:"别急，慢慢来比较快。"},
+    {n:"星币八", m:"专注与精进，一门心思打磨手艺。", a:"把一件事做深，就是护城河。"},
+    {n:"星币九", m:"独立与富足，享受自己努力来的成果。", a:"犒赏自己一下，你值得。"},
+    {n:"星币十", m:"长久与传承，稳定而圆满。", a:"把眼光放长远，稳扎稳打。"},
+    {n:"星币侍从", m:"学习与实践，踏实起步积累本领。", a:"从小处做起，一步步来。"},
+    {n:"星币骑士", m:"勤奋可靠、稳步向前。", a:"慢一点没关系，稳比快更重要。"},
+    {n:"星币王后", m:"滋养与慷慨，务实又温暖。", a:"用你的踏实去照顾重要的人。"},
+    {n:"星币国王", m:"稳健与富足，掌控现实的智慧。", a:"把资源经营好，稳稳向上。"}
+  ],
+  air: [
+    {n:"宝剑王牌", m:"清晰的思路与突破，真相浮出水面。", a:"想通的那一刻，就是转机。"},
+    {n:"宝剑二", m:"抉择与逃避，内心的两难。", a:"别逃避，面对它才能解决它。"},
+    {n:"宝剑三", m:"心痛与伤痛，需要被看见与疗愈。", a:"允许自己难过，然后慢慢放下。"},
+    {n:"宝剑四", m:"休息与沉淀，让头脑安静下来。", a:"给自己按下暂停键，休息也是前进。"},
+    {n:"宝剑五", m:"冲突与分歧，赢了面子可能输了感情。", a:"有时候，退一步是智慧。"},
+    {n:"宝剑六", m:"过渡与疗愈，从动荡走向平静。", a:"正在好转，别回头。"},
+    {n:"宝剑七", m:"策略与隐忍，另辟蹊径达成目标。", a:"用巧劲，但要守住底线。"},
+    {n:"宝剑八", m:"受限与自缚，束缚往往来自内心。", a:"很多限制是想象出来的，先松开自己。"},
+    {n:"宝剑九", m:"焦虑与担忧，深夜的自我内耗。", a:"很多担心，其实不会发生。"},
+    {n:"宝剑十", m:"低谷与结束，最坏的时刻常意味着转机。", a:"触底之后，就是反弹。"},
+    {n:"宝剑侍从", m:"好奇与警惕，学习观察与思考。", a:"多看多想，别急着下结论。"},
+    {n:"宝剑骑士", m:"迅速直接、有冲劲的思考者。", a:"快刀斩乱麻，但注意语气。"},
+    {n:"宝剑王后", m:"独立与洞察，坦诚而清醒。", a:"相信你的判断。"},
+    {n:"宝剑国王", m:"理性与公正，权威而沉稳。", a:"用理性做决定，用温柔说出口。"}
+  ],
+  water: [
+    {n:"圣杯王牌", m:"爱的流动与情感的开启。", a:"打开心扉，让爱进来。"},
+    {n:"圣杯二", m:"连接与吸引，美好的默契。", a:"珍惜这段心有灵犀。"},
+    {n:"圣杯三", m:"庆祝与友谊，分享快乐。", a:"和朋友聚聚，快乐会加倍。"},
+    {n:"圣杯四", m:"倦怠与审视，对眼前有些无感。", a:"换个角度，看看被忽略的好。"},
+    {n:"圣杯五", m:"失落与遗憾，但也别忽略仍拥有的。", a:"先接住自己，再重新出发。"},
+    {n:"圣杯六", m:"回忆与纯真，旧时光的温暖。", a:"偶尔怀旧，也别忘了向前。"},
+    {n:"圣杯七", m:"幻想与选择，选项太多反而迷茫。", a:"想清楚真正想要的，再动手。"},
+    {n:"圣杯八", m:"离开与追寻，放下不再滋养自己的。", a:"勇敢转身，去寻更值得的。"},
+    {n:"圣杯九", m:"满足与愿望成真。", a:"你想要的，正在靠近。"},
+    {n:"圣杯十", m:"圆满与幸福，家和万事兴。", a:"珍惜眼前的幸福。"},
+    {n:"圣杯侍从", m:"敏感与灵感，情感世界的新手。", a:"跟着直觉走，慢慢学表达。"},
+    {n:"圣杯骑士", m:"浪漫与理想主义，温柔的邀约。", a:"勇敢表达心意。"},
+    {n:"圣杯王后", m:"温柔、共情与直觉。", a:"你的直觉值得信任。"},
+    {n:"圣杯国王", m:"情绪成熟，稳重而包容。", a:"用成熟的温柔去爱。"}
+  ]
+};
+var POS = ["过去的影响", "当下的状态", "未来的走向"];
+var SUIT = {fire:"🪄", earth:"🪙", air:"🗡️", water:"🍷"};
+
+function draw(el){
+  var cards = DECK[el].slice();
+  for(var i=cards.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=cards[i]; cards[i]=cards[j]; cards[j]=tmp; }
+  var picked = cards.slice(0,3);
+  var html = '';
+  for(var p=0;p<3;p++){
+    html += '<div class="flipwrap">'
+      + '<span class="plbl">'+POS[p]+'</span>'
+      + '<div class="flip" id="flip-'+el+'-'+p+'" onclick="this.classList.toggle(\'flipped\')">'
+      +   '<div class="flip-inner">'
+      +     '<div class="face face-back">'
+      +       '<span class="star" style="top:14px;left:16px">✦</span><span class="star" style="top:14px;right:16px">✦</span>'
+      +       '<span class="star" style="bottom:14px;left:16px">✦</span><span class="star" style="bottom:14px;right:16px">✦</span>'
+      +       '<div class="bx">'+SUIT[el]+'</div><div class="btxt">'+POS[p]+'</div>'
+      +     '</div>'
+      +     '<div class="face face-front"><div class="f-suit">'+SUIT[el]+'</div><div class="pname">'+picked[p].n+'</div><div class="pmean">'+picked[p].m+'</div><div class="padv">✨ '+picked[p].a+'</div></div>'
+      +   '</div>'
+      + '</div>'
+      + '</div>';
+  }
+  html += '<div class="hint" style="margin-top:4px">🔎 三张牌说的是「能量流动」，不是对未来的判决——过去牌代表你带着什么能量进入，现在牌代表正在发生什么，未来牌代表继续这样走下去可能会往哪走。点击卡牌可再次翻面。</div>';
+  var box = document.getElementById('spread-'+el);
+  box.innerHTML = html;
+  box.style.display = 'block';
+  for(var f=0;f<3;f++){
+    (function(idx){
+      setTimeout(function(){
+        var c = document.getElementById('flip-'+el+'-'+idx);
+        if(c) c.classList.add('flipped');
+      }, 500 + idx*500);
+    })(f);
+  }
+}
+</script>
+</body>
+</html>

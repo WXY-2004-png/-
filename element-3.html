@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星座合盘 · 四象配对专业测试</title>
+<style>
+:root{--ink:#5a4050;--accent:#E0526E;--deep:#B03A52;--soft:#FFF0F4;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background-color:#FBF6F0;background-image:radial-gradient(rgba(140,90,110,.10) 1.2px,transparent 1.2px);background-size:22px 22px;min-height:100vh;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+.hand{font-family:"KaiTi","STKaiti","楷体","Segoe Print","Comic Sans MS",cursive}
+.page{max-width:680px;margin:0 auto;padding:18px 14px 50px}
+.polaroid{background:#fff;padding:12px 12px 30px;box-shadow:0 10px 22px rgba(120,80,100,.22),0 2px 4px rgba(0,0,0,.12);transform:rotate(-1.5deg);border-radius:4px;position:relative;margin-bottom:10px}
+.polaroid .ph{width:150px;height:auto;display:block;margin:0 auto}
+.polaroid .cap{text-align:center;font-family:"KaiTi","楷体",serif;font-size:15px;color:#a07a8a;margin-top:8px}
+.tape{position:absolute;height:26px;border-radius:2px;box-shadow:0 2px 5px rgba(0,0,0,.12);opacity:.92}
+.tape.t1{width:120px;top:-12px;left:14px;background:rgba(240,150,175,.5);transform:rotate(-6deg)}
+.tape.t2{width:110px;top:-12px;right:14px;background:rgba(190,150,230,.5);transform:rotate(5deg)}
+.hero{text-align:center;margin:14px 0 16px}
+.hero h1{font-size:25px;font-weight:900;color:#7a4a5e;letter-spacing:2px}
+.hero .sub{font-family:"KaiTi","楷体",serif;color:#b0909c;margin-top:5px;font-size:15px}
+.stamp{display:inline-block;border:2.5px solid #E0526E;color:#E0526E;padding:2px 12px;border-radius:8px;transform:rotate(-7deg);font-weight:800;letter-spacing:3px;font-size:12.5px;box-shadow:inset 0 0 0 1.5px rgba(224,82,110,.35);margin:10px 0 4px}
+.card{background:#FFFDF8;border:2px dashed rgba(170,120,135,.36);border-radius:16px;padding:18px 16px;position:relative;box-shadow:0 6px 16px rgba(120,80,100,.10);margin:16px 0 26px}
+.card .tape.c{width:100px;top:-11px;left:18px;background:rgba(240,150,175,.45);transform:rotate(-5deg)}
+.card .qtag{position:absolute;top:-12px;right:16px;background:#fff;border:2px solid #E0526E;color:#E0526E;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:800;letter-spacing:1px}
+.sec-title{font-size:16px;font-weight:900;color:#7a4a5e;margin-bottom:12px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.sec-title .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;flex:0 0 auto}
+.sticky{background:#FFE3EC;display:inline-block;padding:5px 12px;transform:rotate(2deg);box-shadow:2px 3px 5px rgba(0,0,0,.10);font-family:"KaiTi","楷体",serif;font-size:14px;color:#b0557a;border-radius:3px}
+/* 步骤 */
+.step{display:none}
+.step.show{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sign-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sbtn{background:#fff;border:2px solid #f0dde4;border-radius:14px;padding:10px 2px;text-align:center;cursor:pointer;font-family:inherit;transition:.15s;color:#7a5a6a}
+.sbtn .e{font-size:26px;line-height:1;display:block}
+.sbtn .n{font-size:13px;font-weight:800;margin-top:5px;display:block}
+.sbtn:hover{border-color:#eaa8bc;transform:translateY(-2px)}
+.sbtn.active{background:#FBE7EE;border-color:#E0526E;box-shadow:0 4px 12px rgba(224,82,110,.22);color:#B03A52}
+.rel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.rbtn{background:#fff;border:2px solid #f0dde4;border-radius:14px;padding:13px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;color:#7a5a6a;transition:.15s}
+.rbtn .e{font-size:20px;margin-right:6px}
+.rbtn.active{background:#FBE7EE;border-color:#E0526E;color:#B03A52}
+.genbtn{display:block;width:100%;background:#E0526E;color:#fff;border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:800;letter-spacing:2px;box-shadow:0 4px 0 #B03A52;cursor:pointer;font-family:inherit;transition:.1s;margin-top:16px}
+.genbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #B03A52}
+.genbtn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 3px 0 #B03A52}
+.genbtn.back{background:#fff;color:#E0526E;border:2px solid #E0526E;box-shadow:none}
+.stepnav{display:flex;gap:10px;margin-top:14px}
+.stepnav .genbtn{flex:1;margin-top:0}
+/* 报告 */
+.report{display:none;animation:pop .5s ease}
+.cert{background:linear-gradient(160deg,#FFF9FB,#FBE7EE);border:3px double #E0526E;border-radius:18px;padding:20px 16px;text-align:center;position:relative;box-shadow:0 8px 20px rgba(120,80,100,.14);margin-bottom:18px}
+.cert .stamp2{position:absolute;top:12px;right:12px;border:2.5px solid #E0526E;color:#E0526E;padding:2px 10px;border-radius:8px;transform:rotate(8deg);font-weight:900;font-size:12px;letter-spacing:2px}
+.cert .pair{font-size:46px;line-height:1}
+.cert .pname{font-size:24px;font-weight:900;color:#B03A52;margin-top:8px;letter-spacing:1px}
+.cert .psub{font-size:13px;color:#a07a8a;margin-top:4px}
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.score{background:#fff;border-radius:12px;padding:10px 4px;text-align:center;border:1.5px solid #f5e0e8}
+.score .lbl{font-size:11.5px;color:#a07a8a;font-weight:700}
+.score .val{font-size:16px;color:#E0526E;font-weight:900;margin-top:3px}
+.bar{height:8px;background:#f5e0e8;border-radius:99px;margin:4px 6px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#E0526E,#F090A8);border-radius:99px}
+.block{background:#fff;border-radius:14px;padding:14px 15px;border:2px dashed #f0d0dc;margin-bottom:14px;position:relative}
+.block .bt{font-size:13px;font-weight:900;color:#E0526E;margin-bottom:5px;letter-spacing:1px}
+.block .bc{font-size:14.5px}
+.dup{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile{background:#fff;border-radius:14px;padding:12px;border:1.5px solid #f0d0dc}
+.profile .ph{font-size:28px}
+.profile .pn{font-size:15px;font-weight:900;color:#B03A52;margin-top:2px}
+.profile .pl{font-size:12.5px;color:#a07a8a;margin-top:4px;line-height:1.6}
+.profile .pl b{color:#E0526E}
+.hint{background:var(--soft);border-left:5px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:6px}
+.footer{text-align:center;color:#b0909c;font-size:12px;margin-top:24px;line-height:1.9}
+.footer .rule{font-size:11px;opacity:.8;margin-top:8px;display:block}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div style="text-align:center">
+    <div class="polaroid" style="display:inline-block">
+      <div class="tape t1"></div><div class="tape t2"></div>
+      <svg class="ph" viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="240" height="200" fill="#FFEFF5"/>
+        <text x="62" y="110" font-size="60">💞</text>
+        <text x="30" y="50" font-size="24">♈</text><text x="200" y="46" font-size="24">♎</text>
+        <text x="28" y="168" font-size="24">🔮</text><text x="200" y="170" font-size="24">✨</text>
+        <path d="M40 40 q20 -14 40 0 q20 14 40 0" stroke="#F090A8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="cap">💕 星座合盘 · 缘分手账 💕</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>四象配对 · 专业合盘</h1>
+    <div class="sub">星座 × 元素 × 塔罗，看你们的缘分</div>
+    <div><span class="stamp">专业版</span></div>
+  </div>
+
+  <!-- 步骤 1：你的星座 -->
+  <div class="card step show" id="step1">
+    <div class="tape c"></div><div class="qtag">第 1 步</div>
+    <div class="sec-title"><span class="dot"></span>你的星座是？</div>
+    <div class="sign-grid" id="grid1"></div>
+    <div class="stepnav">
+      <button class="genbtn back" onclick="goStep(1)" style="display:none">← 上一步</button>
+      <button class="genbtn" id="next1" onclick="goStep(2)" disabled>下一步 →</button>
+    </div>
+  </div>
+
+  <!-- 步骤 2：TA 的星座 -->
+  <div class="card step" id="step2">
+    <div class="tape c"></div><div class="qtag">第 2 步</div>
+    <div class="sec-title"><span class="dot"></span>TA 的星座是？</div>
+    <div class="sign-grid" id="grid2"></div>
+    <div class="stepnav">
+      <button class="genbtn back" onclick="goStep(1)">← 上一步</button>
+      <button class="genbtn" id="next2" onclick="goStep(3)" disabled>下一步 →</button>
+    </div>
+  </div>
+
+  <!-- 步骤 3：关系类型 -->
+  <div class="card step" id="step3">
+    <div class="tape c"></div><div class="qtag">第 3 步</div>
+    <div class="sec-title"><span class="dot"></span>你们现在是什么关系？</div>
+    <div class="rel-grid" id="relGrid"></div>
+    <div class="stepnav">
+      <button class="genbtn back" onclick="goStep(2)">← 上一步</button>
+      <button class="genbtn" id="next3" onclick="goStep(4)" disabled>下一步 →</button>
+    </div>
+  </div>
+
+  <!-- 步骤 4：想了解 -->
+  <div class="card step" id="step4">
+    <div class="tape c"></div><div class="qtag">第 4 步</div>
+    <div class="sec-title"><span class="dot"></span>你最想了解哪方面？</div>
+    <div class="rel-grid" id="dimGrid"></div>
+    <div class="stepnav">
+      <button class="genbtn back" onclick="goStep(3)">← 上一步</button>
+      <button class="genbtn" id="next4" onclick="buildReport()" disabled>🔮 生成我的合盘报告</button>
+    </div>
+  </div>
+
+  <!-- 报告 -->
+  <div class="report" id="report"></div>
+
+  <div style="background:#FFFDF8;border:2px dashed #d8c4ec;border-radius:16px;padding:18px 16px;margin:18px 0 24px;box-shadow:0 6px 16px rgba(120,90,60,.08)">
+    <div style="font-size:16px;font-weight:900;color:#6b5438;margin-bottom:12px;letter-spacing:1px">📚 基础知识 · 三分钟看懂</div>
+    <div style="background:#F5F0FF;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75;margin-bottom:10px"><b style="color:#7C3AED">① 塔罗牌是什么？</b><br>塔罗牌共 78 张，分「大阿卡纳」22 张与「小阿卡纳」56 张。小阿卡纳又分四个花色——权杖、圣杯、宝剑、星币，分别对应火、水、风、土四元素，代表行动、情感、思维、物质四大人生领域。塔罗常被用作自我探索与「可能性推演」的工具，它描述的是能量流动，而非对未来的宿命判决。</div>
+    <div style="background:#FFF6E8;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75;margin-bottom:10px"><b style="color:#E8590C">② 星座四象是什么？</b><br>占星把 12 星座按元素分为四组，每组 3 个：火象（白羊、狮子、射手）、土象（金牛、处女、摩羯）、风象（双子、天秤、水瓶）、水象（巨蟹、天蝎、双鱼）。「四象」是描述性格与能量的古老象征语言——火象征生命力，土象征物质力，风象征智慧力，水象征情感力。</div>
+    <div style="background:#EAF4EA;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75"><b style="color:#4E7A22">③ 四元素如何对应塔罗花色？</b><br>火 ↔ 权杖（行动 · 热情 · 事业）｜土 ↔ 星币（金钱 · 现实 · 安全感）｜风 ↔ 宝剑（思维 · 沟通 · 决策）｜水 ↔ 圣杯（情感 · 直觉 · 关系）。看懂这个对应，就等于拿到了理解星座与塔罗共同的「钥匙」。</div>
+  </div>
+
+  <div class="footer">
+    四象配对合盘 · 完
+    <span class="rule">本内容为趣味性格参考，仅供娱乐，不构成任何医疗、投资、婚恋等专业建议。请理性看待，切勿迷信。</span>
+  </div>
+
+</div>
+
+<script>
+var SIGNS = [
+  {id:"aries", n:"白羊座", s:"白羊", e:"🐏", date:"3.21–4.19", el:"fire", love:"直球、热烈、行动派", ideal:"能跟上节奏、也懂给空间的人"},
+  {id:"taurus", n:"金牛座", s:"金牛", e:"🐂", date:"4.20–5.20", el:"earth", love:"慢热、专一、务实", ideal:"稳定、能一起过日子的人"},
+  {id:"gemini", n:"双子座", s:"双子", e:"👯", date:"5.21–6.21", el:"air", love:"多变、风趣、爱聊天", ideal:"聊得来、给新鲜感的人"},
+  {id:"cancer", n:"巨蟹座", s:"巨蟹", e:"🦀", date:"6.22–7.22", el:"water", love:"顾家、敏感、体贴", ideal:"给足安全感的人"},
+  {id:"leo", n:"狮子座", s:"狮子", e:"🦁", date:"7.23–8.22", el:"fire", love:"霸道、护短、要面子", ideal:"会捧场、懂欣赏的人"},
+  {id:"virgo", n:"处女座", s:"处女", e:"🌾", date:"8.23–9.22", el:"earth", love:"细心、挑剔、服务型", ideal:"干净、上进、懂感恩的人"},
+  {id:"libra", n:"天秤座", s:"天秤", e:"⚖️", date:"9.23–10.23", el:"air", love:"优雅、纠结、重和谐", ideal:"有品味、会哄人的人"},
+  {id:"scorpio", n:"天蝎座", s:"天蝎", e:"🦂", date:"10.24–11.22", el:"water", love:"深情、占有欲、直觉准", ideal:"专一、敢交付真心的人"},
+  {id:"sag", n:"射手座", s:"射手", e:"🏹", date:"11.23–12.21", el:"fire", love:"自由、乐观、爱冒险", ideal:"一起玩、不束缚的人"},
+  {id:"cap", n:"摩羯座", s:"摩羯", e:"🐐", date:"12.22–1.19", el:"earth", love:"低调、负责、长期主义", ideal:"有共同目标、靠谱的人"},
+  {id:"aqua", n:"水瓶座", s:"水瓶", e:"👽", date:"1.20–2.18", el:"air", love:"独立、理性、脑洞大", ideal:"尊重空间、灵魂有趣的人"},
+  {id:"pisces", n:"双鱼座", s:"双鱼", e:"🐟", date:"2.19–3.20", el:"water", love:"浪漫、心软、爱幻想", ideal:"温柔、懂浪漫的人"}
+];
+var EL = {fire:{name:"火象",emoji:"🔥"}, earth:{name:"土象",emoji:"🌍"}, air:{name:"风象",emoji:"💨"}, water:{name:"水象",emoji:"💧"}};
+var PAIR = {
+  "fire-fire":   {fate:4, love:4, career:5, wealth:4, xiang:"同象 · 双火", comment:"激情四射、火力全开，天生一对行动派。但两个「炮仗」放一起，也容易一点就炸。", advice:"轮流当老大，别比谁更冲，给对方留一点冷却时间。", tarot:"权杖 × 权杖：行动力爆表，把能量用在共同目标上，别浪费在较劲。"},
+  "earth-fire":  {fate:4, love:4, career:5, wealth:5, xiang:"中性 · 互补", comment:"一个负责冲、一个负责稳，「梦想型 + 执行型」的天作之合，一起能把事做成。", advice:"火多一点耐心，土多一点变通，别让节奏差异变成摩擦。", tarot:"权杖 × 星币：梦想 + 执行力 = 成事，还能一起把日子越过越富。"},
+  "air-fire":    {fate:5, love:5, career:4, wealth:3, xiang:"相助 · 风助火势", comment:"聊得来、玩得开，天生好搭子。火负责热情，风负责点子，在一起火花四溅。", advice:"风别太飘，火别太急，把热情和点子绑在一起。", tarot:"权杖 × 宝剑：点子 + 行动，创意快速落地。"},
+  "fire-water":  {fate:4, love:4, career:3, wealth:3, xiang:"冲突 · 水火相激", comment:"互相吸引的强磁场，一热一冷，既有火花也有温柔，但需要耐心磨合。", advice:"火学温柔，水学直球，沟通是你们的必修课。", tarot:"权杖 × 圣杯：行动 + 情感，热恋中注意别互相消耗。"},
+  "earth-earth": {fate:4, love:3, career:5, wealth:5, xiang:"同象 · 双土", comment:"靠谱到极致，一起搞钱一起变富，是最扎实的组合，只是可能少了点浪漫。", advice:"偶尔制造点惊喜，感情藏在细节里，也要说出来。", tarot:"星币 × 星币：财富组合，记得给感情留个位置。"},
+  "air-earth":   {fate:4, love:4, career:4, wealth:4, xiang:"冲突 · 土沉风扬", comment:"互补型组合，务实 + 智慧的稳健搭档。一个天马行空，一个脚踏实地，正好配。", advice:"土别嫌风飘，风别嫌土闷，互相欣赏差异。", tarot:"宝剑 × 星币：务实 + 智慧，稳健中有新意。"},
+  "earth-water": {fate:5, love:5, career:4, wealth:4, xiang:"相养 · 水润土壤", comment:"滋养型绝配，最安稳、最能过日子的组合之一。一个给安全感，一个给温柔。", advice:"这是很适合长久的组合，多表达、多陪伴。", tarot:"星币 × 圣杯：物质 + 情感，踏实又温馨。"},
+  "air-air":     {fate:4, love:4, career:4, wealth:3, xiang:"同象 · 双风", comment:"精神契合度超高，有说不完的话、数不尽的点子。但两个都「飘」，容易没有根。", advice:"一起制定落地计划，找个共同的「锚点」。", tarot:"宝剑 × 宝剑：思维火花四溅，注意别把讨论变成抬杠。"},
+  "air-water":   {fate:4, love:4, career:3, wealth:3, xiang:"中性 · 感性vs理性", comment:"浪漫又纠结，理性与感性的碰撞。风负责讲道理，水负责谈感受。", advice:"风多表达关心，水少一点胡思乱想，互相翻译对方的语言。", tarot:"宝剑 × 圣杯：理性 + 感性，需要互相理解。"},
+  "water-water": {fate:5, love:5, career:3, wealth:3, xiang:"同象 · 双水", comment:"灵魂层面最默契、深情而柔软，但也容易一起 emo。", advice:"别一起陷进情绪漩涡，记得互相托底、拉对方一把。", tarot:"圣杯 × 圣杯：深情而柔软，记得互相托底。"}
+};
+var REL = [
+  {id:"crush", name:"暧昧 / 暗恋", e:"💘", tip:"暧昧期最怕猜来猜去，与其内耗不如勇敢一点，制造自然的相处机会，观察对方是否也愿意靠近。"},
+  {id:"love", name:"恋爱中", e:"💑", tip:"恋爱中最怕「我以为你懂」。多沟通、少猜测，给彼此一点空间，也别忘了共同的小目标。"},
+  {id:"friend", name:"朋友", e:"🤝", tip:"朋友之间贵在舒服。珍惜这份默契、注意边界感，关键时刻互相托一把，感情会更长久。"},
+  {id:"work", name:"同事 / 搭档", e:"💼", tip:"搭档讲究分工和互补。发挥各自元素的长处，把情绪留在工作之外，成事比争对错更重要。"}
+];
+var DIM = [
+  {id:"fate", name:"缘分深浅", e:"✨"},
+  {id:"love", name:"感情走向", e:"💘"},
+  {id:"style", name:"相处方式", e:"🤝"},
+  {id:"career", name:"事业合作", e:"💼"}
+];
+
+function signBtn(label, gridId, onPick){
+  var g = document.getElementById(gridId);
+  var html = '';
+  for(var i=0;i<SIGNS.length;i++){
+    var s = SIGNS[i];
+    html += '<button class="sbtn" data-id="'+s.id+'"><span class="e">'+s.e+'</span><span class="n">'+s.s+'</span></button>';
+  }
+  g.innerHTML = html;
+  var btns = g.querySelectorAll('.sbtn');
+  for(var j=0;j<btns.length;j++){
+    btns[j].addEventListener('click', function(){
+      var sib = this.parentNode.querySelectorAll('.sbtn');
+      for(var k=0;k<sib.length;k++){ sib[k].classList.remove('active'); }
+      this.classList.add('active');
+      onPick(this.getAttribute('data-id'));
+    });
+  }
+}
+function relBtn(data, gridId, onPick){
+  var g = document.getElementById(gridId);
+  var html = '';
+  for(var i=0;i<data.length;i++){
+    html += '<button class="rbtn" data-id="'+data[i].id+'"><span class="e">'+data[i].e+'</span>'+data[i].name+'</button>';
+  }
+  g.innerHTML = html;
+  var btns = g.querySelectorAll('.rbtn');
+  for(var j=0;j<btns.length;j++){
+    btns[j].addEventListener('click', function(){
+      var sib = this.parentNode.querySelectorAll('.rbtn');
+      for(var k=0;k<sib.length;k++){ sib[k].classList.remove('active'); }
+      this.classList.add('active');
+      onPick(this.getAttribute('data-id'));
+    });
+  }
+}
+
+var selfSign=null, taSign=null, rel=null, dim=null;
+function goStep(n){
+  var steps = document.querySelectorAll('.step');
+  for(var i=0;i<steps.length;i++){
+    var num = parseInt(steps[i].id.replace('step',''));
+    steps[i].classList.toggle('show', num===n);
+  }
+  document.getElementById('report').style.display = 'none';
+  updateNavState();
+  document.getElementById('step'+n).scrollIntoView({behavior:'smooth', block:'start'});
+}
+function setNext(id, dis){ var b=document.getElementById(id); if(b){ b.disabled = dis; } }
+function updateNavState(){
+  setNext('next1', !selfSign);
+  setNext('next2', !taSign);
+  setNext('next3', !rel);
+  setNext('next4', !dim);
+}
+
+signBtn("我", "grid1", function(id){ selfSign = id; updateNavState(); });
+signBtn("TA", "grid2", function(id){ taSign = id; updateNavState(); });
+relBtn(REL, "relGrid", function(id){ rel = id; updateNavState(); });
+relBtn(DIM, "dimGrid", function(id){ dim = id; updateNavState(); });
+
+function getSign(id){ for(var i=0;i<SIGNS.length;i++){ if(SIGNS[i].id===id) return SIGNS[i]; } return null; }
+function getRel(id){ for(var i=0;i<REL.length;i++){ if(REL[i].id===id) return REL[i]; } return null; }
+function getDim(id){ for(var i=0;i<DIM.length;i++){ if(DIM[i].id===id) return DIM[i]; } return null; }
+function pairKey(a,b){ var arr=[a,b].sort(); return arr.join("-"); }
+function stars(n){ var s=""; for(var i=0;i<5;i++){ s += (i<n)?"★":"☆"; } return s; }
+
+function dimFocus(dimId, p){
+  if(dimId==="fate")  return "从元素能量看，你们这段关系<b>缘分感很强</b>，是冥冥中容易互相吸引的组合。相遇是缘，能否长久则看经营——把下面这句放心上：「"+p.advice+"」";
+  if(dimId==="love")  return "感情走向上，你们的基调是<b>「"+p.comment.split("。")[0]+"」</b>。想走得更远，关键在于是否愿意互相迁就——「"+p.advice+"」";
+  if(dimId==="style") return "相处方式上，你们最需要记住的是：<b>「"+p.advice+"」</b>。把这句话放进日常，很多摩擦会自然化解。";
+  if(dimId==="career")return "作为搭档/伙伴，你们的组合是<b>「"+p.tarot+"」</b>。发挥各自所长、明确分工，合作会非常顺。";
+  return "";
+}
+
+function buildReport(){
+  if(!selfSign || !taSign){ alert("请先选好双方星座哦"); return; }
+  var a = getSign(selfSign), b = getSign(taSign);
+  var pk = pairKey(a.el, b.el);
+  var p = PAIR[pk];
+  var relObj = getRel(rel) || REL[0];
+  var dimObj = getDim(dim) || DIM[0];
+  var focus = dimFocus(dimObj.id, p);
+
+  var html = '<div class="cert"><span class="stamp2">合盘完成</span>'
+    + '<div class="pair">'+a.e+' × '+b.e+'</div>'
+    + '<div class="pname">'+a.n+' × '+b.n+'</div>'
+    + '<div class="psub">'+EL[a.el].emoji+EL[a.el].name+' × '+EL[b.el].emoji+EL[b.el].name+' · 关系：'+relObj.name+'</div>'
+    + '<div class="scores">'
+    +   scoreBox("缘分指数", p.fate) + scoreBox("恋爱契合", p.love) + scoreBox("事业搭档", p.career) + scoreBox("财运合作", p.wealth)
+    + '</div></div>';
+
+  html += '<div class="block"><div class="bt">🔮 元素合盘 · <span style="color:#E0526E">'+p.xiang+'</span></div><div class="bc">'+EL[a.el].emoji+' '+EL[a.el].name+' × '+EL[b.el].emoji+' '+EL[b.el].name+'：'+p.comment+'</div></div>';
+  html += '<div class="block"><div class="bt">🃏 塔罗花色合盘</div><div class="bc">'+p.tarot+'</div></div>';
+  html += '<div class="block"><div class="bt">💌 相处建议</div><div class="bc">'+p.advice+'</div><div class="hint" style="margin-top:8px">'+relObj.tip+'</div></div>';
+  html += '<div class="block"><div class="bt">🎯 重点解读 · '+dimObj.name+'</div><div class="bc">'+focus+'</div></div>';
+  html += '<div class="block"><div class="bt">📖 双方星座档案</div><div class="dup">'
+    + profile(a) + profile(b) + '</div></div>';
+  html += '<div class="block"><div class="bt">✨ 综合寄语</div><div class="bc">'+EL[a.el].name+'与'+EL[b.el].name+'的相遇，像两种能量的对话。无论缘分深浅，真诚与经营永远是合盘里最亮的一张牌。愿你们彼此照亮。💗</div></div>';
+
+  var r = document.getElementById('report');
+  r.innerHTML = html;
+  r.style.display = 'block';
+  r.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function scoreBox(lbl, v){
+  var pct = v*20;
+  return '<div class="score"><div class="lbl">'+lbl+'</div><div class="val">'+stars(v)+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+}
+function profile(s){
+  return '<div class="profile"><div class="ph">'+s.e+'</div><div class="pn">'+s.n+' <span style="font-size:11px;color:#a07a8a;font-weight:600">'+s.date+'</span></div><div class="pl"><b>恋爱关键词：</b>'+s.love+'<br><b>理想伴侣：</b>'+s.ideal+'<br><b>所属元素：</b>'+EL[s.el].emoji+' '+EL[s.el].name+'</div></div>';
+}
+</script>
+</body>
+</html>
