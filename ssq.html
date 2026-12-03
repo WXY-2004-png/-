@@ -3956,27 +3956,52 @@ function toast(msg) {
 }
 
 // ===== 在线更新最新开奖 =====
-const DATA_BASE = "https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/";
+// 多镜像自动切换：jsDelivr(国内可用) → gh-proxy → 原始 GitHub
+const DATA_BASES = [
+  "https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/",
+  "https://gh-proxy.com/https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/",
+  "https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/"
+];
 
 function setStatus(msg) {
   const el = document.getElementById('dataStatus');
   if (el) el.textContent = msg;
 }
 
-async function fetchJson(url, ms) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), ms || 9000);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return await res.json();
-  } finally { clearTimeout(t); }
+// 用 XMLHttpRequest（微信内置浏览器/老内核都支持，不依赖 fetch 和 AbortController）
+function xhrGet(url, ms) {
+  return new Promise(function (resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = ms || 9000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText)); }
+        catch (e) { reject(e); }
+      } else {
+        reject(new Error('HTTP ' + xhr.status));
+      }
+    };
+    xhr.onerror = function () { reject(new Error('network')); };
+    xhr.ontimeout = function () { reject(new Error('timeout')); };
+    xhr.send();
+  });
+}
+
+async function fetchJson(path, ms) {
+  var lastErr;
+  for (var i = 0; i < DATA_BASES.length; i++) {
+    try { return await xhrGet(DATA_BASES[i] + path, ms); }
+    catch (e) { lastErr = e; }
+  }
+  throw lastErr;
 }
 
 async function refreshLatest() {
   setStatus('正在检查最新开奖…');
   try {
-    const idx = await fetchJson(DATA_BASE + 'index.json');
+    const idx = await fetchJson('index.json');
     const lastCode = Number(HISTORY[HISTORY.length - 1].split('|')[0]);
     const years = ((idx && idx.years) || []).filter(y => Number(y.latestIssue) > lastCode).map(y => y.year);
     if (years.length === 0) {
@@ -3986,7 +4011,7 @@ async function refreshLatest() {
     const existing = new Set(HISTORY.map(s => s.split('|')[0]));
     const fresh = [];
     for (const y of years) {
-      const d = await fetchJson(DATA_BASE + y + '.json');
+      const d = await fetchJson(y + '.json');
       for (const it of (d.data || [])) {
         if (Number(it.code) > lastCode && !existing.has(it.code)) {
           fresh.push(it.code + '|' + it.red.map(n => String(n).padStart(2, '0')).join(',') + '|' + String(it.blue).padStart(2, '0'));
