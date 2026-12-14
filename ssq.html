@@ -4,16 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#c8102e">
-<title>双色球选号助手 · 每月5注</title>
+<title>双色球科学选号助手 · 每月5注</title>
 <style>
   :root {
     --red: #c8102e;
+    --red-deep: #9e0c23;
+    --red-soft: #fdeef0;
     --red-grad: linear-gradient(160deg, #e94f5e 0%, #c8102e 100%);
+    --blue: #2b5fd9;
     --blue-grad: linear-gradient(160deg, #5b9bff 0%, #2b5fd9 100%);
-    --ink: #26262e;
-    --muted: #8a8a96;
+    --gold: #d98200;
+    --gold-bg: #fff6e0;
+    --green: #16803d;
+    --green-bg: #eaf8ef;
+    --ink: #22222b;
+    --sub: #555562;
+    --muted: #8a8a98;
+    --line: #e8e8ef;
     --card: #ffffff;
-    --bg: #f5f5f8;
+    --bg: #f4f5f9;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
@@ -22,183 +31,393 @@
     background: var(--bg);
     color: var(--ink);
     min-height: 100vh;
-    padding-bottom: 40px;
+    padding-bottom: 44px;
+    line-height: 1.45;
   }
   header {
-    background: linear-gradient(150deg, #d81b3f 0%, #9e0c23 100%);
+    background: linear-gradient(150deg, #d81b3f 0%, #980a22 100%);
     color: #fff;
     padding: 22px 18px 20px;
     text-align: center;
-    box-shadow: 0 2px 14px rgba(158,12,35,.25);
+    box-shadow: 0 3px 16px rgba(152,10,34,.25);
   }
-  header h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
-  header p { margin: 6px 0 0; font-size: 13px; opacity: .92; }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 16px 14px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  header p { margin: 6px 0 0; font-size: 12.5px; opacity: .92; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px; }
 
   .panel {
     background: var(--card);
     border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 10px rgba(30,30,50,.06);
+    padding: 15px 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 2px 10px rgba(30,30,50,.055);
   }
   .panel h2 {
-    margin: 0 0 12px; font-size: 15px; color: #55555f;
-    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 11px; font-size: 15px; color: var(--sub);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   }
-  .panel h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; flex: none; }
 
-  .strategy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .strategy label { position: relative; display: block; cursor: pointer; }
+  .latest-draw {
+    margin-top: 11px; padding-top: 11px; border-top: 1px dashed var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .latest-label { font-size: 12px; color: var(--muted); }
+  .balls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ball {
+    width: 33px; height: 33px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.12);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .ball.sm { width: 24px; height: 24px; font-size: 11px; }
+  .ball.red { background: var(--red-grad); }
+  .ball.blue { background: var(--blue-grad); }
+  .ball.hit {
+    box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px #f59e0b, 0 2px 6px rgba(245,158,11,.45);
+    transform: scale(1.06);
+  }
+  .plus { color: #b9b9c4; font-weight: 700; font-size: 13px; }
+
+  /* 5-card symmetric 3+2 grid */
+  .strategy { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .strategy label { position: relative; display: block; cursor: pointer; grid-column: span 2; }
+  .strategy label.wide { grid-column: span 3; }
   .strategy input { position: absolute; opacity: 0; width: 0; height: 0; }
   .strategy .box {
-    border: 1.5px solid #e3e3ea; border-radius: 12px;
-    padding: 12px 6px; text-align: center; transition: all .15s ease;
+    border: 1.5px solid #e3e3ec; border-radius: 12px;
+    padding: 10px 6px; text-align: center; transition: all .15s ease; height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
   }
-  .strategy .box .t { font-size: 15px; font-weight: 600; }
-  .strategy .box .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
-  .strategy input:checked + .box { border-color: var(--red); background: #fdeef0; }
+  .strategy .box .t { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .strategy .box .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .strategy input:checked + .box { border-color: var(--red); background: var(--red-soft); }
   .strategy input:checked + .box .t { color: var(--red); }
 
-  .opt-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: #666; }
-  .opt-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--red); }
-  .opt-row .lab { color: #888; flex: none; }
-  .seg { display: flex; border: 1.5px solid #e3e3ea; border-radius: 10px; overflow: hidden; flex: 1; }
+  .strategy-desc {
+    margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+    background: #f8f8fb; font-size: 12px; color: var(--sub); line-height: 1.55;
+  }
+
+  .opt-row { display: flex; align-items: center; gap: 8px; margin-top: 11px; font-size: 12.5px; color: #555; }
+  .opt-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--red); flex: none; cursor: pointer; }
+  .opt-row label { cursor: pointer; }
+  .opt-row .lab { color: var(--muted); flex: none; min-width: 54px; }
+  .seg { display: flex; border: 1.5px solid #e3e3ec; border-radius: 10px; overflow: hidden; flex: 1; }
   .seg label { flex: 1; cursor: pointer; position: relative; }
   .seg input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .seg span { display: block; text-align: center; padding: 8px 6px; font-size: 13px; color: #666; transition: all .15s; }
-  .seg input:checked + span { background: var(--red); color: #fff; }
+  .seg span { display: block; text-align: center; padding: 7px 4px; font-size: 12px; color: #666; transition: all .15s; white-space: nowrap; }
+  .seg input:checked + span { background: var(--red); color: #fff; font-weight: 600; }
+
+  .sub-details {
+    margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; background: #fafafe;
+  }
+  .sub-details summary {
+    cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 600; color: var(--sub);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sub-details summary::-webkit-details-marker { display: none; }
+  .sub-details summary .arrow { margin-left: auto; color: #b0b0bc; font-size: 11px; transition: transform .2s; }
+  .sub-details[open] summary .arrow { transform: rotate(90deg); }
+  .picker-grid {
+    display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-top: 10px;
+  }
+  @media (max-width: 400px) {
+    .picker-grid { grid-template-columns: repeat(9, 1fr); }
+  }
+  .pick-ball {
+    aspect-ratio: 1; border-radius: 50%; border: 1px solid #dddde6; background: #fff;
+    color: var(--sub); font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+    transition: all .12s;
+  }
+  .pick-ball.on { background: var(--red-grad); color: #fff; border-color: var(--red); }
+  .picker-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 9px; font-size: 11.5px; color: var(--muted);
+  }
+  .link-btn {
+    border: none; background: none; color: var(--red); font-size: 12px; font-weight: 600;
+    cursor: pointer; padding: 2px 6px; border-radius: 6px;
+  }
+  .link-btn:active { background: var(--red-soft); }
 
   .btn {
     display: block; width: 100%; border: none; border-radius: 14px;
-    padding: 15px 16px; font-size: 17px; font-weight: 700; color: #fff;
+    padding: 14px 16px; font-size: 16px; font-weight: 700; color: #fff;
     background: var(--red-grad); cursor: pointer;
-    box-shadow: 0 4px 14px rgba(200,16,46,.28);
+    box-shadow: 0 4px 14px rgba(200,16,46,.26);
     transition: transform .06s ease, box-shadow .15s ease;
   }
-  .btn:active { transform: scale(.98); }
+  .btn:active { transform: scale(.985); }
   .btn.ghost {
     background: #fff; color: var(--red); border: 1.5px solid var(--red);
-    box-shadow: none; margin-top: 10px;
+    box-shadow: none; margin-top: 10px; padding: 11px 14px; font-size: 14.5px;
   }
-  .btn.ghost:active { background: #fdeef0; }
+  .btn.ghost:active { background: var(--red-soft); }
+  .btn.sm {
+    width: auto; margin-top: 0; padding: 7px 12px; font-size: 12.5px; border-radius: 10px;
+  }
 
-  .bets { display: flex; flex-direction: column; gap: 12px; }
+  .portfolio-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    background: #f2f3f8; color: var(--sub);
+  }
+  .pill.good { background: var(--green-bg); color: var(--green); }
+  .pill.gold { background: var(--gold-bg); color: var(--gold); }
+  .pill.red { background: var(--red-soft); color: var(--red); }
+
+  .bets { display: flex; flex-direction: column; gap: 11px; }
   .bet {
-    background: #fff; border-radius: 16px; padding: 14px;
-    border: 1px solid #eeeef3;
-    box-shadow: 0 2px 8px rgba(30,30,50,.05);
-    animation: pop .3s ease both;
+    background: #fff; border-radius: 14px; padding: 12px 13px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 7px rgba(30,30,50,.04);
+    animation: pop .28s ease both;
   }
-  .bet .bet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .bet .bet-no { font-size: 13px; font-weight: 700; color: #888; letter-spacing: .5px; }
-  .balls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-  .ball {
-    width: 34px; height: 34px; border-radius: 50%;
-    display: inline-flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
-    box-shadow: inset 0 -2px 3px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.12);
+  .bet.win { border-color: #f5b942; background: linear-gradient(180deg, #fffdf7 0%, #fff 100%); }
+  .bet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+  .bet-no { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: .4px; }
+  .bet-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+    background: #f2f3f8; color: var(--sub);
   }
-  .ball.red { background: var(--red-grad); }
-  .ball.blue { background: var(--blue-grad); }
-  .plus { color: #b9b9c4; font-weight: 700; }
+  .badge.tip { background: #eef3ff; color: var(--blue); }
+  .badge.ev { background: var(--green-bg); color: var(--green); }
+  .badge.prize { background: #fff0cc; color: #b45309; }
+  .bet-metrics {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed #efeff5;
+    display: flex; flex-wrap: wrap; gap: 5px 10px;
+    font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .bet-metrics b { color: var(--sub); font-weight: 600; }
+
+  .check-bar {
+    margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f7f8fc;
+    border: 1px solid var(--line);
+  }
+  .check-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .check-row select {
+    flex: 1; min-width: 140px; padding: 7px 9px; border-radius: 9px;
+    border: 1px solid #dcdce6; background: #fff; font-size: 12.5px; color: var(--ink);
+  }
+  .check-summary {
+    margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 1.5;
+  }
+  .check-summary.has-win { color: #b45309; font-weight: 600; }
 
   @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
   details.panel summary {
-    cursor: pointer; list-style: none; font-size: 15px; font-weight: 600; color: #55555f;
+    cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 700; color: var(--sub);
     display: flex; align-items: center; gap: 6px;
   }
   details.panel summary::-webkit-details-marker { display: none; }
-  details.panel summary .arrow { margin-left: auto; transition: transform .2s; color: #b0b0bc; }
+  details.panel summary .arrow { margin-left: auto; transition: transform .2s; color: #b0b0bc; font-size: 12px; }
   details.panel[open] summary .arrow { transform: rotate(90deg); }
+
+  .stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 440px) { .stat-cards { grid-template-columns: 1fr; } }
+  .stat-card {
+    background: #f8f9fc; border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px;
+  }
+  .stat-card .k { font-size: 11px; color: var(--muted); }
+  .stat-card .v { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .stat-card .d { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  .stat-verdict {
+    margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+    background: #eef4ff; color: #244899; font-size: 12px; line-height: 1.55;
+  }
+
   .freq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-  .freq h4 { margin: 0 0 8px; font-size: 13px; }
+  @media (max-width: 400px) { .freq-grid { grid-template-columns: 1fr; } }
+  .freq h4 { margin: 0 0 7px; font-size: 12.5px; }
   .freq.hot h4 { color: var(--red); }
-  .freq.cold h4 { color: #2b5fd9; }
+  .freq.cold h4 { color: var(--blue); }
+  .freq.miss h4 { color: #9a5b00; }
   .freq ul { list-style: none; margin: 0; padding: 0; }
   .freq li {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 13px; padding: 4px 0; color: #555;
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12.5px; padding: 4px 0; color: #444;
+    border-bottom: 1px solid #f5f5fa;
   }
+  .freq li:last-child { border-bottom: none; }
   .freq li .b {
-    width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700;
+    width: 23px; height: 23px; border-radius: 50%; color: #fff; font-size: 11.5px; font-weight: 700;
     display: inline-flex; align-items: center; justify-content: center; flex: none;
   }
   .freq.hot li .b { background: var(--red-grad); }
   .freq.cold li .b { background: var(--blue-grad); }
-  .freq li .c { color: #b0b0bc; margin-left: auto; font-size: 12px; }
+  .freq.miss li .b { background: linear-gradient(160deg, #f59e0b 0%, #c26a00 100%); }
+  .freq li .c { color: var(--muted); margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: right; }
 
-  .meta { font-size: 12px; color: #9a9aa6; margin-top: 12px; }
-  .note { font-size: 12px; color: #9a9aa6; line-height: 1.7; margin-top: 12px; }
+  .bt-controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .bt-table {
+    width: 100%; border-collapse: collapse; margin-top: 11px; font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bt-table th, .bt-table td {
+    padding: 7px 5px; text-align: right; border-bottom: 1px solid var(--line);
+  }
+  .bt-table th:first-child, .bt-table td:first-child { text-align: left; }
+  .bt-table th { color: var(--muted); font-weight: 600; font-size: 11.5px; background: #fafafe; }
+  .bt-table td:first-child { font-weight: 600; color: var(--ink); }
+
+  .meta { font-size: 11.5px; color: var(--muted); margin-top: 11px; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 11px; }
   .toast {
-    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px);
-    background: rgba(20,20,26,.9); color: #fff; padding: 10px 20px; border-radius: 24px;
-    font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 99;
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px);
+    background: rgba(20,20,28,.92); color: #fff; padding: 10px 18px; border-radius: 24px;
+    font-size: 13.5px; opacity: 0; pointer-events: none; transition: all .24s ease; z-index: 99;
+    white-space: nowrap;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .saved-time { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+  .saved-time { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 8px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>双色球选号助手</h1>
-  <p>每月一次 · 一次 5 注 · 仅供娱乐</p>
+  <h1>双色球科学选号助手</h1>
+  <p>每月一次 · 一次 5 注 · 统计建模 · 组合覆盖 · 反撞车优化</p>
 </header>
 
 <div class="wrap">
+  <!-- 数据状态与最新一期 -->
   <div class="panel" id="updatePanel">
     <div style="display:flex;align-items:center;gap:10px">
       <div style="flex:1">
-        <div style="font-size:13px;font-weight:600;color:#555">数据版本</div>
-        <div style="font-size:12px;color:#999;margin-top:2px" id="dataStatus">内置：第 2026130 期 · 共 3527 期</div>
+        <div style="font-size:13px;font-weight:700;color:#444">开奖数据库</div>
+        <div style="font-size:12px;color:#8a8a98;margin-top:2px" id="dataStatus">内置：第 2026130 期 · 共 3527 期</div>
       </div>
-      <button class="btn ghost" id="refreshBtn" style="margin-top:0;width:auto;padding:9px 14px;font-size:13px">刷新最新</button>
+      <button class="btn ghost sm" id="refreshBtn">刷新最新</button>
+    </div>
+    <div class="latest-draw">
+      <span class="latest-label" id="latestLabel">最新第 2026130 期</span>
+      <div class="balls" id="latestBalls"></div>
     </div>
   </div>
+
+  <!-- 选号控制面板 -->
   <div class="panel">
-    <h2><span class="dot"></span>选号方式</h2>
+    <h2><span class="dot"></span>选号策略</h2>
     <div class="strategy">
       <label>
-        <input type="radio" name="strategy" value="random" checked>
-        <span class="box"><div class="t">完全随机</div><div class="s">纯机选</div></span>
+        <input type="radio" name="strategy" value="random">
+        <span class="box"><div class="t">完全随机</div><div class="s">加密真随机</div></span>
       </label>
       <label>
         <input type="radio" name="strategy" value="hot">
-        <span class="box"><div class="t">偏热号</div><div class="s">高频号码</div></span>
+        <span class="box"><div class="t">贝叶斯热号</div><div class="s">平滑·正向</div></span>
       </label>
       <label>
         <input type="radio" name="strategy" value="cold">
-        <span class="box"><div class="t">偏冷号</div><div class="s">低频号码</div></span>
+        <span class="box"><div class="t">冷号遗漏</div><div class="s">低频+高遗漏</div></span>
+      </label>
+      <label class="wide">
+        <input type="radio" name="strategy" value="balanced" checked>
+        <span class="box"><div class="t">老彩民均衡（典型集）</div><div class="s">超几何·和值·AC·重号综合优选</div></span>
+      </label>
+      <label class="wide">
+        <input type="radio" name="strategy" value="anticrowd">
+        <span class="box"><div class="t">反撞车 EV（独享奖池）</div><div class="s">避开生日/规律/历史原号</div></span>
       </label>
     </div>
+    <div class="strategy-desc" id="strategyDesc"></div>
+
     <div class="opt-row">
       <span class="lab">分析窗口</span>
       <div class="seg">
-        <label><input type="radio" name="window" value="all" checked><span>全部历史</span></label>
-        <label><input type="radio" name="window" value="100"><span>近 100 期</span></label>
+        <label><input type="radio" name="window" value="all"><span>全部历史</span></label>
+        <label><input type="radio" name="window" value="ewma" checked><span>指数衰减</span></label>
+        <label><input type="radio" name="window" value="100"><span>近100期</span></label>
+        <label><input type="radio" name="window" value="30"><span>近30期</span></label>
       </div>
     </div>
+
+    <div class="opt-row" id="tempRow" style="display:none">
+      <span class="lab">偏向强度</span>
+      <div class="seg">
+        <label><input type="radio" name="temp" value="2.0"><span>温和</span></label>
+        <label><input type="radio" name="temp" value="1.2" checked><span>标准</span></label>
+        <label><input type="radio" name="temp" value="0.7"><span>激进</span></label>
+      </div>
+    </div>
+
+    <div class="opt-row" id="coldModeRow" style="display:none">
+      <span class="lab">冷号依据</span>
+      <div class="seg">
+        <label><input type="radio" name="coldMode" value="hybrid" checked><span>低频+遗漏</span></label>
+        <label><input type="radio" name="coldMode" value="miss"><span>当前大遗漏</span></label>
+        <label><input type="radio" name="coldMode" value="freq"><span>窗口低频</span></label>
+      </div>
+    </div>
+
     <div class="opt-row">
       <input type="checkbox" id="distinctBlue" checked>
-      <label for="distinctBlue">5 注蓝球互不重复（蓝球选对 1 个即中奖）</label>
+      <label for="distinctBlue">5 注蓝球不重复且大小/奇偶均衡（保底中奖率 31.25%）</label>
     </div>
+    <div class="opt-row">
+      <input type="checkbox" id="coverRed" checked>
+      <label for="coverRed">5 注红球分散覆盖（组合优化，降低注间重叠方差）</label>
+    </div>
+    <div class="opt-row">
+      <input type="checkbox" id="avoidHistDup" checked>
+      <label for="avoidHistDup">避开历史上已开出过的 6 红原号组合</label>
+    </div>
+
+    <details class="sub-details" id="wheelDetails">
+      <summary>
+        <span>🎯 自选幸运胆码 / 旋转矩阵缩水（可选）</span>
+        <span id="pickBadge" style="color:var(--red);font-size:11.5px"></span>
+        <span class="arrow">▶</span>
+      </summary>
+      <div class="picker-grid" id="redPicker"></div>
+      <div class="picker-bar">
+        <span id="pickHint">选 1–5 个红球作为固定胆码；选 7–12 个启用 5 注旋转矩阵最优覆盖</span>
+        <button class="link-btn" type="button" id="clearPickBtn">清空</button>
+      </div>
+    </details>
+
     <button class="btn" id="genBtn" style="margin-top:14px">生成 5 注号码</button>
   </div>
 
+  <!-- 生成结果与一键对奖 -->
   <div class="panel" id="resultPanel" style="display:none">
-    <h2><span class="dot"></span>本期 5 注 <span style="font-weight:400;font-size:12px;color:#aaa" id="strategyLabel"></span></h2>
+    <h2>
+      <span class="dot"></span>本期 5 注
+      <span style="font-weight:400;font-size:12px;color:#999" id="strategyLabel"></span>
+    </h2>
+    <div class="portfolio-bar" id="portfolioBar"></div>
     <div class="bets" id="bets"></div>
     <div class="saved-time" id="savedTime"></div>
-    <button class="btn ghost" id="copyBtn">复制号码</button>
+
+    <div class="check-bar">
+      <div class="check-row">
+        <select id="checkIssueSelect" aria-label="选择核对期号"></select>
+        <button class="btn ghost sm" type="button" id="checkBtn">核对中奖</button>
+      </div>
+      <div class="check-summary" id="checkSummary">选择开奖期号，可一键核对这 5 注的中奖结果。</div>
+    </div>
+
+    <button class="btn ghost" id="copyBtn">复制 5 注号码</button>
   </div>
 
+  <!-- 历史统计、遗漏与随机性检验 -->
   <details class="panel">
     <summary>
-      <span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block"></span>
-      历史频率参考（娱乐）
+      <span class="dot"></span>
+      统计检验、冷热后验与遗漏分析
       <span class="arrow">▶</span>
     </summary>
+
+    <div class="stat-cards" id="statCards"></div>
+    <div class="stat-verdict" id="statVerdict"></div>
+
     <div class="freq-grid">
       <div class="freq hot">
         <h4 id="redHotTitle">🔥 红球热号</h4>
@@ -216,20 +435,47 @@
         <h4 id="blueColdTitle">❄️ 蓝球冷号</h4>
         <ul id="blueCold"></ul>
       </div>
+      <div class="freq miss">
+        <h4>⏳ 红球当前最大遗漏（几何分布）</h4>
+        <ul id="redMissList"></ul>
+      </div>
+      <div class="freq miss">
+        <h4>⏳ 蓝球当前最大遗漏（几何分布）</h4>
+        <ul id="blueMissList"></ul>
+      </div>
     </div>
+
     <div class="meta" id="freqMeta"></div>
-    <p class="note">
-      · 数据来源：中国福利彩票官网，2003 年第 001 期至 2026 年第 130 期，<b>全部共 3527 期</b>。<br>
-      · 每期开奖独立随机，「热号/冷号」仅是娱乐参考，<b>无法提高中奖概率</b>。<br>
-      · 全部历史下 33 个红球出现次数高度均等（理论均值约 641 次）、16 个蓝球约 220 次，
-      长期看热冷号并无意义；近 100 期波动大，但也只是随机噪音。<br>
-      · 一等奖概率恒为 1/17,721,088；选对 1 个蓝球即中六等奖（5 元）。<br>
+    <p class="note" id="scienceNote">
+      · 数据来源：中国福利彩票官网历史数据，当前共 <b id="noteCount">3527</b> 期（最新第 <b id="noteLatest">2026130</b> 期）。<br>
+      · <b>概率论底线</b>：每期开奖独立随机，一等奖概率恒为 1/17,721,088；任何冷热/遗漏/形态指标都<b>无法提高单注中奖概率</b>（几何分布具有无记忆性）。<br>
+      · <b>数学优化的意义</b>：① 贝叶斯平滑与对称 Softmax 消除算法偏差；② 5 注分散覆盖减少组合冗余与方差；③ 反撞车模型在概率不变的前提下，通过避开大众拥挤号提升中大奖时的理论单注期望奖金（EV）。<br>
       · 请理性购彩，量力而行，未满 18 周岁不得购彩。
     </p>
   </details>
 
+  <!-- 无未来函数滚动回测 -->
+  <details class="panel">
+    <summary>
+      <span class="dot"></span>
+      无未来函数策略回测（Walk-Forward）
+      <span class="arrow">▶</span>
+    </summary>
+    <div class="bt-controls">
+      <div class="seg" style="max-width:250px">
+        <label><input type="radio" name="btN" value="50"><span>近50期</span></label>
+        <label><input type="radio" name="btN" value="100" checked><span>近100期</span></label>
+        <label><input type="radio" name="btN" value="200"><span>近200期</span></label>
+      </div>
+      <button class="btn ghost sm" type="button" id="runBtBtn">运行策略对比</button>
+    </div>
+    <div id="btOutput">
+      <p class="note">点击「运行策略对比」，将在严格防未来函数（第 t 期仅可见 1..t-1 期数据）条件下，模拟 5 种策略每期各买 5 注（10 元）的真实历史对奖表现，直观验证各策略回报率。</p>
+    </div>
+  </details>
+
   <p class="note" style="text-align:center;padding:0 10px">
-    双色球每周二、四、日 21:15 开奖 · 每注 2 元，本期 5 注共 10 元
+    双色球每周二、四、日 21:15 开奖 · 每注 2 元，本期 5 注共 10 元 · 仅供娱乐
   </p>
 </div>
 
@@ -3767,171 +4013,1126 @@ let HISTORY = [
 "2026130|01,02,06,16,20,28|02"
 ];
 
-// ===== 频率统计 =====
-function buildFreq(draws) {
-  const red = new Array(33).fill(0);
-  const blue = new Array(16).fill(0);
-  for (const s of draws) {
-    const p = s.split('|');
-    for (const r of p[1].split(',')) red[Number(r) - 1]++;
-    blue[Number(p[2]) - 1]++;
+// ===== 数学与统计工具库 =====
+function secureRandom() {
+  if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues) {
+    const buf = new Uint32Array(1);
+    window.crypto.getRandomValues(buf);
+    return buf[0] / 4294967296;
   }
-  return { red, blue, count: draws.length };
-}
-let freqAll = buildFreq(HISTORY);                 // 全部历史
-let freq100 = buildFreq(HISTORY.slice(-100));     // 最近 100 期
-
-let windowMode = 'all';
-function activeFreq() { return windowMode === '100' ? freq100 : freqAll; }
-
-function topFreq(freq, n, asc) {
-  return freq
-    .map((c, i) => ({ num: i + 1, c }))
-    .sort((a, b) => asc ? (a.c - b.c) || (a.num - b.num) : (b.c - a.c) || (a.num - b.num))
-    .slice(0, n);
+  return Math.random();
 }
 
-function fillList(id, arr) {
-  const ul = document.getElementById(id);
-  ul.innerHTML = '';
-  arr.forEach(({ num, c }) => {
-    const li = document.createElement('li');
-    const b = document.createElement('span'); b.className = 'b'; b.textContent = String(num).padStart(2, '0');
-    const name = document.createElement('span'); name.textContent = num + ' 号';
-    const cnt = document.createElement('span'); cnt.className = 'c'; cnt.textContent = c + ' 次';
-    li.appendChild(b); li.appendChild(name); li.appendChild(cnt);
-    ul.appendChild(li);
-  });
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(secureRandom() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
 }
 
-function renderFreqPanel() {
-  const f = activeFreq();
-  const is100 = windowMode === '100';
-  const tag = is100 ? '近100期' : '全部' + f.count + '期';
-  document.getElementById('redHotTitle').textContent = '🔥 红球热号（' + tag + '）';
-  document.getElementById('redColdTitle').textContent = '❄️ 红球冷号（' + tag + '）';
-  document.getElementById('blueHotTitle').textContent = '🔥 蓝球热号（' + tag + '）';
-  document.getElementById('blueColdTitle').textContent = '❄️ 蓝球冷号（' + tag + '）';
-  fillList('redHot', topFreq(f.red, 6, false));
-  fillList('redCold', topFreq(f.red, 6, true));
-  fillList('blueHot', topFreq(f.blue, 3, false));
-  fillList('blueCold', topFreq(f.blue, 3, true));
-  const first = HISTORY[0].split('|')[0];
-  const last = HISTORY[HISTORY.length - 1].split('|')[0];
-  document.getElementById('freqMeta').textContent = is100
-    ? '统计范围：最近 100 期（' + last + ' 及之前，至 ' + last + '）'
-    : '统计范围：' + first + ' 期 — ' + last + ' 期，共 ' + f.count + ' 期';
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+// 预计算阶乘对数表（用于精确超几何分布与多项超几何分布）
+const LOG_FACT = [0];
+for (let i = 1; i <= 40; i++) LOG_FACT[i] = LOG_FACT[i - 1] + Math.log(i);
+function logComb(n, k) {
+  if (k < 0 || k > n) return -Infinity;
+  return LOG_FACT[n] - LOG_FACT[k] - LOG_FACT[n - k];
 }
-renderFreqPanel();
+const LOG_C33_6 = logComb(33, 6);
 
-// ===== 选号算法 =====
-function randInt(max) { return Math.floor(Math.random() * max); }
+// Lanczos 对数伽马函数 + 正则化上不完全伽马 Q(a, x)（精确计算卡方 p-value）
+function logGamma(z) {
+  const p = [
+    676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+    9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+  z -= 1;
+  let x = 0.99999999999980993;
+  for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+  const t = z + p.length - 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
 
-function sampleNumbers(weights, count) {
-  const idx = weights.map((_, i) => i);
-  const w = weights.slice();
-  const picked = [];
-  for (let k = 0; k < count; k++) {
-    let total = w.reduce((a, b) => a + b, 0);
-    let r = Math.random() * total, pos = 0;
+function gammaQ(a, x) {
+  if (x <= 0) return 1;
+  if (a <= 0) return 0;
+  const gln = logGamma(a);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 1; n <= 200; n++) {
+      ap += 1;
+      del *= x / ap;
+      sum += del;
+      if (Math.abs(del) < Math.abs(sum) * 1e-12) break;
+    }
+    const p = sum * Math.exp(-x + a * Math.log(x) - gln);
+    return Math.max(0, Math.min(1, 1 - p));
+  } else {
+    let b = x + 1 - a, c = 1 / 1e-30, d = 1 / b, h = d;
+    for (let i = 1; i <= 200; i++) {
+      const an = -i * (i - a);
+      b += 2;
+      d = an * d + b; if (Math.abs(d) < 1e-30) d = 1e-30;
+      c = b + an / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-12) break;
+    }
+    return Math.max(0, Math.min(1, Math.exp(-x + a * Math.log(x) - gln) * h));
+  }
+}
+
+function chiSquarePValue(chi2, df) { return gammaQ(df / 2, chi2 / 2); }
+
+// 误差函数补函数（用于双侧正态 Z 检验 p-value）
+function erfc(x) {
+  const z = Math.abs(x);
+  const t = 1 / (1 + 0.5 * z);
+  const ans = t * Math.exp(
+    -z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+    t * (-0.82215223 + t * 0.17087277)))))))));
+  return x >= 0 ? ans : 2 - ans;
+}
+function zTestPValue(z) { return erfc(Math.abs(z) / Math.SQRT2); }
+
+function zScores(arr) {
+  const n = arr.length;
+  let mean = 0;
+  for (let i = 0; i < n; i++) mean += arr[i];
+  mean /= n;
+  let v = 0;
+  for (let i = 0; i < n; i++) v += (arr[i] - mean) * (arr[i] - mean);
+  const sd = Math.sqrt(v / n) || 1;
+  return arr.map(x => Math.max(-3.5, Math.min(3.5, (x - mean) / sd)));
+}
+
+// ===== 历史数据解析、缓存与经验模型 =====
+const CACHE_KEY = 'ssq_cache_v1';
+const LAST_KEY = 'ssq_last_v2';
+const BUILTIN_LAST = HISTORY[HISTORY.length - 1].split('|')[0];
+
+function loadCachedHistory() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return;
+    const cached = JSON.parse(raw);
+    if (!Array.isArray(cached) || cached.length === 0) return;
+    const existing = new Set(HISTORY.map(s => s.split('|')[0]));
+    const extra = cached.filter(s => typeof s === 'string' && !existing.has(s.split('|')[0]));
+    if (extra.length > 0) HISTORY = HISTORY.concat(extra).sort();
+  } catch (e) {}
+}
+loadCachedHistory();
+
+let PARSED = [];
+let HISTORY_RED_SET = new Set();
+let OMISSION = null;
+let EMP_MODEL = null;
+let WINDOW_STATS = {};
+let windowMode = 'ewma';
+let selectedPicks = new Set();
+
+function parseDraw(s) {
+  const p = s.split('|');
+  const reds = p[1].split(',').map(Number);
+  return { code: p[0], reds, blue: Number(p[2]), redKey: p[1] };
+}
+
+function calcOmission(parsed) {
+  const n = parsed.length;
+  const redMiss = new Array(33).fill(0);
+  const blueMiss = new Array(16).fill(0);
+  const redMax = new Array(33).fill(0);
+  const blueMax = new Array(16).fill(0);
+  const redLastIdx = new Array(33).fill(-1);
+  const blueLastIdx = new Array(16).fill(-1);
+  const redCount = new Array(33).fill(0);
+  const blueCount = new Array(16).fill(0);
+
+  for (let t = 0; t < n; t++) {
+    const d = parsed[t];
+    for (let k = 0; k < 6; k++) {
+      const idx = d.reds[k] - 1;
+      const gap = t - redLastIdx[idx] - 1;
+      if (gap > redMax[idx]) redMax[idx] = gap;
+      redLastIdx[idx] = t;
+      redCount[idx]++;
+    }
+    const bIdx = d.blue - 1;
+    const bgap = t - blueLastIdx[bIdx] - 1;
+    if (bgap > blueMax[bIdx]) blueMax[bIdx] = bgap;
+    blueLastIdx[bIdx] = t;
+    blueCount[bIdx]++;
+  }
+  for (let i = 0; i < 33; i++) {
+    redMiss[i] = n - 1 - redLastIdx[i];
+    if (redMiss[i] > redMax[i]) redMax[i] = redMiss[i];
+  }
+  for (let i = 0; i < 16; i++) {
+    blueMiss[i] = n - 1 - blueLastIdx[i];
+    if (blueMiss[i] > blueMax[i]) blueMax[i] = blueMiss[i];
+  }
+  const redAvg = redCount.map(c => c > 0 ? (n - c) / c : 4.5);
+  const blueAvg = blueCount.map(c => c > 0 ? (n - c) / c : 15);
+  // 几何分布生存尾概率 S(g) = (1 - p)^g
+  const redSurv = redMiss.map(g => Math.pow(27 / 33, g));
+  const blueSurv = blueMiss.map(g => Math.pow(15 / 16, g));
+  return {
+    redMiss, blueMiss, redMax, blueMax, redAvg, blueAvg, redSurv, blueSurv,
+    redMissZ: zScores(redMiss),
+    blueMissZ: zScores(blueMiss)
+  };
+}
+
+// 提取单注红球全部形态特征
+function extractFeatures(reds, lastReds, histSet) {
+  let sum = 0, odd = 0, small = 0, z1 = 0, z2 = 0, z3 = 0;
+  let consecPairs = 0, maxRun = 1, curRun = 1;
+  const tailCounts = new Array(10).fill(0);
+  let repeats = 0, neighbors = 0;
+  const lastSet = lastReds ? new Set(lastReds) : null;
+
+  for (let i = 0; i < 6; i++) {
+    const r = reds[i];
+    sum += r;
+    if (r % 2 === 1) odd++;
+    if (r <= 16) small++;
+    if (r <= 11) z1++; else if (r <= 22) z2++; else z3++;
+    tailCounts[r % 10]++;
+    if (i > 0) {
+      if (r === reds[i - 1] + 1) {
+        consecPairs++;
+        curRun++;
+        if (curRun > maxRun) maxRun = curRun;
+      } else {
+        curRun = 1;
+      }
+    }
+    if (lastSet) {
+      if (lastSet.has(r)) repeats++;
+      else if (lastSet.has(r - 1) || lastSet.has(r + 1)) neighbors++;
+    }
+  }
+  const span = reds[5] - reds[0];
+  // AC 值：两两正差去重数 - 5
+  const diffs = new Set();
+  for (let i = 0; i < 6; i++) {
+    for (let j = i + 1; j < 6; j++) diffs.add(reds[j] - reds[i]);
+  }
+  const ac = diffs.size - 5;
+
+  let sameTailGroups = 0, maxSameTail = 1;
+  for (let t = 0; t < 10; t++) {
+    if (tailCounts[t] >= 2) sameTailGroups++;
+    if (tailCounts[t] > maxSameTail) maxSameTail = tailCounts[t];
+  }
+
+  // 三区香农熵（归一化到 0..1）
+  let entropy = 0;
+  const zs = [z1, z2, z3];
+  for (let k = 0; k < 3; k++) {
+    if (zs[k] > 0) {
+      const p = zs[k] / 6;
+      entropy -= p * Math.log2(p);
+    }
+  }
+  entropy /= Math.log2(3);
+
+  const key = reds.map(pad2).join(',');
+  const checkSet = histSet || HISTORY_RED_SET;
+  return {
+    sum, span, odd, even: 6 - odd, small, big: 6 - small,
+    z1, z2, z3, ac, consecPairs, maxRun,
+    sameTailGroups, maxSameTail, repeats, neighbors,
+    entropy, isHistDup: checkSet.has(key), key
+  };
+}
+
+// 精确理论+经验联合对数似然（衡量该注落在典型集中的位置）
+function rawLogLikelihood(f, emp) {
+  // 1. 和值近正态 N(102, 23.62^2)
+  const sumZ = (f.sum - 102) / 23.62;
+  const llSum = -0.5 * sumZ * sumZ;
+  // 2. 奇偶比精确超几何 H(33, 17, 6)
+  const llOdd = logComb(17, f.odd) + logComb(16, f.even) - LOG_C33_6;
+  // 3. 大小比精确超几何 H(33, 16, 6)
+  const llSmall = logComb(16, f.small) + logComb(17, f.big) - LOG_C33_6;
+  // 4. 三区比精确多元超几何
+  const llZone = logComb(11, f.z1) + logComb(11, f.z2) + logComb(11, f.z3) - LOG_C33_6;
+  // 5. 重号数精确超几何 H(33, 6, 6)
+  const llRep = logComb(6, f.repeats) + logComb(27, 6 - f.repeats) - LOG_C33_6;
+  // 6. AC、跨度、连号组数基于全量历史的平滑经验对数概率
+  const llAc = emp.acLogP[Math.max(0, Math.min(10, f.ac))];
+  const llSpan = emp.spanLogP[Math.max(5, Math.min(32, f.span))];
+  const llConsec = emp.consecLogP[Math.min(5, f.consecPairs)];
+  return llSum + llOdd + llSmall + llZone + llRep + llAc + llSpan + llConsec;
+}
+
+function buildEmpiricalModel(parsed) {
+  const n = parsed.length;
+  const acCnt = new Array(11).fill(1);
+  const spanCnt = new Array(33).fill(1);
+  const consecCnt = new Array(6).fill(1);
+  const feats = [];
+  for (let i = 1; i < n; i++) {
+    const f = extractFeatures(parsed[i].reds, parsed[i - 1].reds);
+    feats.push(f);
+    acCnt[Math.max(0, Math.min(10, f.ac))]++;
+    spanCnt[Math.max(5, Math.min(32, f.span))]++;
+    consecCnt[Math.min(5, f.consecPairs)]++;
+  }
+  const acTotal = acCnt.reduce((a, b) => a + b, 0);
+  const spanTotal = spanCnt.reduce((a, b) => a + b, 0);
+  const consecTotal = consecCnt.reduce((a, b) => a + b, 0);
+  const emp = {
+    acLogP: acCnt.map(c => Math.log(c / acTotal)),
+    spanLogP: spanCnt.map(c => Math.log(c / spanTotal)),
+    consecLogP: consecCnt.map(c => Math.log(c / consecTotal)),
+    sortedLL: []
+  };
+  emp.sortedLL = feats.map(f => rawLogLikelihood(f, emp)).sort((a, b) => a - b);
+  return emp;
+}
+
+function typicalityPercentile(ll, emp) {
+  const arr = emp.sortedLL;
+  let lo = 0, hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid] < ll) lo = mid + 1; else hi = mid;
+  }
+  return Math.round((lo / arr.length) * 100);
+}
+
+// 博弈论：大众拥挤度 / 反撞车评分（0~100，越高越不易与大众撞车）
+function antiCrowdScore(reds, blue, f, topHotRedSet) {
+  let score = 74;
+  // 1. 生日/日期偏差（行为经济学核心特征：01-12 最拥挤，32-33 最冷门）
+  let monthCnt = 0, highCnt = 0;
+  for (let i = 0; i < 6; i++) {
+    if (reds[i] <= 12) monthCnt++;
+    if (reds[i] >= 32) highCnt++;
+  }
+  score -= Math.max(0, monthCnt - 2) * 7.5;
+  if (monthCnt <= 1) score += 6;
+  score += highCnt * 6.5;
+  if (blue >= 13) score += 5.5;
+  else if (blue <= 7) score -= 3;
+
+  // 2. 人类刻意回避二连号 -> 恰好 1 组二连号反而是反拥挤加分；但 3 连以上是大众顺子偏好
+  if (f.consecPairs === 1 && f.maxRun === 2) score += 6;
+  else if (f.consecPairs === 0) score -= 4;
+  if (f.maxRun >= 3) score -= (f.maxRun - 2) * 14;
+
+  // 3. 算术规律 / 低离散度惩罚
+  if (f.ac <= 4) score -= 22;
+  else if (f.ac === 5) score -= 11;
+  else if (f.ac >= 8) score += 5;
+
+  // 检测等差或近似等差
+  let diffsEqual = true;
+  const d0 = reds[1] - reds[0];
+  for (let i = 2; i < 6; i++) if (reds[i] - reds[i - 1] !== d0) diffsEqual = false;
+  if (diffsEqual) score -= 30;
+
+  if (f.maxSameTail >= 3) score -= 10;
+  if (f.odd === 0 || f.odd === 6) score -= 12;
+  if (f.z1 === 6 || f.z2 === 6 || f.z3 === 6) score -= 18;
+
+  // 4. 历史原号与大众热号跟风惩罚
+  if (f.isHistDup) score -= 35;
+  if (f.repeats >= 3) score -= 9;
+  if (topHotRedSet) {
+    let hotOverlap = 0;
+    for (let i = 0; i < 6; i++) if (topHotRedSet.has(reds[i])) hotOverlap++;
+    if (hotOverlap >= 3) score -= (hotOverlap - 2) * 5;
+  }
+  return Math.max(5, Math.min(99, Math.round(score)));
+}
+
+function gradeFromScore(s) {
+  if (s >= 88) return 'S';
+  if (s >= 78) return 'A+';
+  if (s >= 66) return 'A';
+  if (s >= 52) return 'B';
+  return 'C';
+}
+
+function evaluateTicket(reds, blue, lastReds, topHotRedSet) {
+  const f = extractFeatures(reds, lastReds);
+  const ll = rawLogLikelihood(f, EMP_MODEL);
+  const typ = typicalityPercentile(ll, EMP_MODEL);
+  const ev = antiCrowdScore(reds, blue, f, topHotRedSet);
+  return { features: f, logLik: ll, typicality: typ, antiCrowd: ev, evGrade: gradeFromScore(ev) };
+}
+
+// ===== 窗口统计、贝叶斯平滑与假设检验 =====
+function buildWindowStats(parsed, mode) {
+  const total = parsed.length;
+  let slice = parsed;
+  let isEwma = false;
+  const halfLife = 60;
+  if (mode === '100') slice = parsed.slice(-100);
+  else if (mode === '30') slice = parsed.slice(-30);
+  else if (mode === 'ewma') isEwma = true;
+
+  const redRaw = new Array(33).fill(0);
+  const blueRaw = new Array(16).fill(0);
+  const redEff = new Array(33).fill(0);
+  const blueEff = new Array(16).fill(0);
+  let nEff = 0;
+
+  const m = slice.length;
+  for (let i = 0; i < m; i++) {
+    const d = slice[i];
+    const age = m - 1 - i;
+    const w = isEwma ? Math.pow(0.5, age / halfLife) : 1;
+    nEff += w;
+    for (let k = 0; k < 6; k++) {
+      const idx = d.reds[k] - 1;
+      redRaw[idx]++;
+      redEff[idx] += w;
+    }
+    const bIdx = d.blue - 1;
+    blueRaw[bIdx]++;
+    blueEff[bIdx] += w;
+  }
+
+  // Dirichlet / Beta-Binomial 贝叶斯后验收缩（先验等效样本量 N0 = 20）
+  const N0 = 20;
+  const redPost = redEff.map(c => (c + N0 * (6 / 33)) / (nEff + N0));
+  const bluePost = blueEff.map(c => (c + N0 * (1 / 16)) / (nEff + N0));
+  const redZ = zScores(redPost);
+  const blueZ = zScores(bluePost);
+
+  // 卡方拟合优度检验（对无权重原始窗；指数衰减窗默认对全量检验并标明）
+  const nTest = m;
+  const pRed = 6 / 33;
+  const expRed = nTest * pRed;
+  let sumSqRed = 0;
+  for (let i = 0; i < 33; i++) sumSqRed += Math.pow(redRaw[i] - expRed, 2);
+  // 有限总体无放回抽样精确校正卡方统计量 Q ~ chi2(32)
+  const chi2Red = (32 / (33 * nTest * pRed * (1 - pRed))) * sumSqRed;
+  const pValRed = chiSquarePValue(chi2Red, 32);
+
+  const expBlue = nTest / 16;
+  let chi2Blue = 0;
+  for (let i = 0; i < 16; i++) chi2Blue += Math.pow(blueRaw[i] - expBlue, 2) / expBlue;
+  const pValBlue = chiSquarePValue(chi2Blue, 15);
+
+  // 重号超几何检验 H(33, 6, 6)：理论均值 1.0909，理论方差 0.7532
+  let repSum = 0, repPairs = 0;
+  for (let i = 1; i < m; i++) {
+    const prev = new Set(slice[i - 1].reds);
+    for (let k = 0; k < 6; k++) if (prev.has(slice[i].reds[k])) repSum++;
+    repPairs++;
+  }
+  const repMean = repPairs > 0 ? repSum / repPairs : 1.0909;
+  const repTheoMean = 36 / 33;
+  const repTheoVar = 6 * (6 / 33) * (27 / 33) * (27 / 32);
+  const repZ = repPairs > 0 ? (repMean - repTheoMean) / Math.sqrt(repTheoVar / repPairs) : 0;
+  const repP = zTestPValue(repZ);
+
+  const topHotRedSet = new Set(
+    redPost.map((p, i) => ({ num: i + 1, p }))
+      .sort((a, b) => b.p - a.p)
+      .slice(0, 6)
+      .map(x => x.num)
+  );
+
+  return {
+    mode, count: m, nEff, isEwma,
+    firstCode: slice[0].code, lastCode: slice[m - 1].code,
+    redRaw, blueRaw, redEff, blueEff, redPost, bluePost, redZ, blueZ,
+    chi2Red, pValRed, chi2Blue, pValBlue,
+    repMean, repTheoMean, repZ, repP, topHotRedSet
+  };
+}
+
+function rebuildAllModels() {
+  PARSED = HISTORY.map(parseDraw);
+  HISTORY_RED_SET = new Set(PARSED.map(d => d.redKey));
+  OMISSION = calcOmission(PARSED);
+  EMP_MODEL = buildEmpiricalModel(PARSED);
+  WINDOW_STATS = {
+    all: buildWindowStats(PARSED, 'all'),
+    ewma: buildWindowStats(PARSED, 'ewma'),
+    '100': buildWindowStats(PARSED, '100'),
+    '30': buildWindowStats(PARSED, '30')
+  };
+}
+rebuildAllModels();
+
+function activeStats() { return WINDOW_STATS[windowMode] || WINDOW_STATS.ewma; }
+
+// ===== 加权抽样与组合优化算法 =====
+function sampleWeighted(weights, count, fixedNums) {
+  const fixed = fixedNums ? fixedNums.slice() : [];
+  const fixedSet = new Set(fixed);
+  const idx = [];
+  const w = [];
+  for (let i = 0; i < weights.length; i++) {
+    if (!fixedSet.has(i + 1)) {
+      idx.push(i + 1);
+      w.push(Math.max(1e-9, weights[i]));
+    }
+  }
+  const picked = fixed.slice();
+  const need = count - picked.length;
+  for (let k = 0; k < need; k++) {
+    let total = 0;
+    for (let i = 0; i < w.length; i++) total += w[i];
+    let r = secureRandom() * total;
+    let pos = idx.length - 1;
     for (let i = 0; i < idx.length; i++) {
       r -= w[i];
       if (r <= 0) { pos = i; break; }
     }
     picked.push(idx[pos]);
-    idx.splice(pos, 1); w.splice(pos, 1);
+    idx.splice(pos, 1);
+    w.splice(pos, 1);
   }
-  return picked.map(i => i + 1).sort((a, b) => a - b);
+  return picked.sort((a, b) => a - b);
 }
 
-function weightsFor(freq, strategy) {
-  if (strategy === 'random') return freq.map(() => 1);
-  if (strategy === 'hot')   return freq.map(c => Math.pow(c + 1, 2));
+function buildWeights(stats, omission, strategy, temp, coldMode) {
+  const t = Number(temp) || 1.2;
+  if (strategy === 'hot') {
+    return {
+      redW: stats.redZ.map(z => Math.exp(z / t)),
+      blueW: stats.blueZ.map(z => Math.exp(z / t))
+    };
+  }
   if (strategy === 'cold') {
-    const max = Math.max(...freq);
-    return freq.map(c => Math.pow((max - c) + 1, 2));
+    if (coldMode === 'miss') {
+      return {
+        redW: omission.redMissZ.map(z => Math.exp(z / t)),
+        blueW: omission.blueMissZ.map(z => Math.exp(z / t))
+      };
+    }
+    if (coldMode === 'freq') {
+      return {
+        redW: stats.redZ.map(z => Math.exp(-z / t)),
+        blueW: stats.blueZ.map(z => Math.exp(-z / t))
+      };
+    }
+    // hybrid: 低频贝叶斯 (-z) + 当前几何遗漏 (+missZ) 等权合成
+    return {
+      redW: stats.redZ.map((z, i) => Math.exp(((-z + omission.redMissZ[i]) * 0.55) / t)),
+      blueW: stats.blueZ.map((z, i) => Math.exp(((-z + omission.blueMissZ[i]) * 0.55) / t))
+    };
   }
-  return freq.map(() => 1);
+  if (strategy === 'anticrowd') {
+    // 适度反生日先验权重（非暴力排除，保持随机探索）
+    const redW = [];
+    for (let n = 1; n <= 33; n++) {
+      let w = 1.0;
+      if (n <= 12) w = 0.72;
+      else if (n >= 32) w = 1.38;
+      redW.push(w);
+    }
+    const blueW = [];
+    for (let n = 1; n <= 16; n++) blueW.push(n >= 13 ? 1.28 : (n <= 7 ? 0.86 : 1.0));
+    return { redW, blueW };
+  }
+  // random & balanced: 均匀底层采样，由典型度打分筛选
+  return {
+    redW: new Array(33).fill(1),
+    blueW: new Array(16).fill(1)
+  };
 }
 
-function generateBets(strategy, distinctBlue) {
-  const f = activeFreq();
-  const redW = weightsFor(f.red, strategy);
-  const blueW = weightsFor(f.blue, strategy);
-  const bets = [];
-  const blues = distinctBlue ? sampleNumbers(blueW, 5) : null;
-  for (let i = 0; i < 5; i++) {
-    const reds = sampleNumbers(redW, 6);
-    if (blues) {
-      bets.push({ reds, blue: blues[i] });
-    } else {
-      const bw = blueW.slice();
-      let total = bw.reduce((a, b) => a + b, 0), r = Math.random() * total;
-      let b = 1;
-      for (let j = 0; j < 16; j++) { r -= bw[j]; if (r <= 0) { b = j + 1; break; } }
-      bets.push({ reds, blue: b });
+// 5 注蓝球分层均衡抽样（不重复 + 大小/奇偶尽量均衡 + 洗牌）
+function sampleBlues(blueW, distinctBlue) {
+  if (!distinctBlue) {
+    const res = [];
+    for (let i = 0; i < 5; i++) res.push(sampleWeighted(blueW, 1)[0]);
+    return res;
+  }
+  let best = null, bestScore = -Infinity;
+  for (let tries = 0; tries < 28; tries++) {
+    const pick = sampleWeighted(blueW, 5);
+    let odd = 0, small = 0;
+    for (let i = 0; i < 5; i++) {
+      if (pick[i] % 2 === 1) odd++;
+      if (pick[i] <= 8) small++;
+    }
+    // 期望 odd ∈ {2,3} 且 small ∈ {2,3}
+    const balScore = -Math.abs(odd - 2.5) * 4 - Math.abs(small - 2.5) * 4 + secureRandom() * 0.8;
+    if (balScore > bestScore) { bestScore = balScore; best = pick; }
+  }
+  return shuffle(best);
+}
+
+// 组合覆盖旋转矩阵（当用户自选 7~12 个红球时，从 C(m,6) 中贪心选 5 注最大化 3-子集与 2-子集覆盖）
+function generateWheelingReds(poolArr, strategy, lastReds, topHotRedSet, avoidHistDup) {
+  const pool = poolArr.slice().sort((a, b) => a - b);
+  const m = pool.length;
+  const combos = [];
+  const cur = [];
+  function dfs(start) {
+    if (cur.length === 6) {
+      const reds = cur.slice();
+      if (avoidHistDup && HISTORY_RED_SET.has(reds.map(pad2).join(','))) return;
+      combos.push(reds);
+      return;
+    }
+    for (let i = start; i <= m - (6 - cur.length); i++) {
+      cur.push(pool[i]);
+      dfs(i + 1);
+      cur.pop();
     }
   }
-  return bets;
+  dfs(0);
+  if (combos.length <= 5) return combos;
+
+  const scored = combos.map(reds => {
+    const ev = evaluateTicket(reds, 10, lastReds, topHotRedSet);
+    let q = 0;
+    if (strategy === 'balanced') q = ev.typicality * 0.25;
+    else if (strategy === 'anticrowd') q = ev.antiCrowd * 0.25 + ev.typicality * 0.1;
+    // 预生成该注的所有 3-子集 key（C(6,3)=20）和 2-子集 key（C(6,2)=15）
+    const triples = [];
+    const pairs = [];
+    for (let a = 0; a < 6; a++) {
+      for (let b = a + 1; b < 6; b++) {
+        pairs.push(reds[a] * 64 + reds[b]);
+        for (let c = b + 1; c < 6; c++) {
+          triples.push(reds[a] * 4096 + reds[b] * 64 + reds[c]);
+        }
+      }
+    }
+    return { reds, q, triples, pairs };
+  });
+
+  const chosen = [];
+  const coveredTriples = new Set();
+  const coveredPairs = new Set();
+  const usedIdx = new Set();
+
+  for (let step = 0; step < 5; step++) {
+    let bestIdx = -1, bestVal = -Infinity;
+    for (let i = 0; i < scored.length; i++) {
+      if (usedIdx.has(i)) continue;
+      const item = scored[i];
+      let newT = 0, newP = 0;
+      for (let k = 0; k < item.triples.length; k++) if (!coveredTriples.has(item.triples[k])) newT++;
+      for (let k = 0; k < item.pairs.length; k++) if (!coveredPairs.has(item.pairs[k])) newP++;
+      const val = newT * 5 + newP * 1.5 + item.q + secureRandom() * 2.5;
+      if (val > bestVal) { bestVal = val; bestIdx = i; }
+    }
+    usedIdx.add(bestIdx);
+    const pick = scored[bestIdx];
+    chosen.push(pick.reds);
+    pick.triples.forEach(t => coveredTriples.add(t));
+    pick.pairs.forEach(p => coveredPairs.add(p));
+  }
+  return chosen;
 }
 
-// ===== 渲染 =====
-const strategyNames = { random: '完全随机', hot: '偏热号', cold: '偏冷号' };
+// 5 注组合生成核心（含候选池打分 + 分散覆盖优化）
+function generateBets(opts) {
+  const {
+    strategy, distinctBlue, coverRed, avoidHistDup,
+    temp, coldMode, picks, poolSize
+  } = opts;
+  const stats = activeStats();
+  const lastReds = PARSED[PARSED.length - 1].reds;
+  const { redW, blueW } = buildWeights(stats, OMISSION, strategy, temp, coldMode);
+  const blues = sampleBlues(blueW, distinctBlue);
+  const pickArr = Array.from(picks || []).sort((a, b) => a - b);
 
-function render(bets) {
+  // 旋转矩阵模式：用户自选 7~12 个红球
+  if (pickArr.length >= 7) {
+    const wheelReds = generateWheelingReds(pickArr, strategy, lastReds, stats.topHotRedSet, avoidHistDup);
+    return wheelReds.map((reds, i) => ({
+      reds, blue: blues[i],
+      eval: evaluateTicket(reds, blues[i], lastReds, stats.topHotRedSet)
+    }));
+  }
+
+  // 若选了 1~5 个红球作为固定胆码；若刚好选了 6 个，保留前 5 个作胆码并给提示
+  const fixedBankers = pickArr.length === 6 ? pickArr.slice(0, 5) : pickArr;
+
+  // 生成候选池
+  const M = poolSize || (strategy === 'random' && !coverRed ? 5 : 120);
+  const candidates = [];
+  const seenKeys = new Set();
+  let guard = 0;
+
+  while (candidates.length < M && guard < M * 6) {
+    guard++;
+    const reds = sampleWeighted(redW, 6, fixedBankers);
+    const key = reds.map(pad2).join(',');
+    if (seenKeys.has(key)) continue;
+    if (avoidHistDup && HISTORY_RED_SET.has(key)) continue;
+    seenKeys.add(key);
+
+    const ev = evaluateTicket(reds, 10, lastReds, stats.topHotRedSet);
+    let baseQ = 0;
+    if (strategy === 'balanced') {
+      // 典型集优选：高典型度 + 合理热温冷搭配 + 轻度离散度奖励
+      baseQ = ev.typicality * 1.15 + ev.features.entropy * 12;
+      if (ev.features.ac < 6) baseQ -= 18;
+      if (ev.features.maxRun >= 3) baseQ -= 14;
+    } else if (strategy === 'anticrowd') {
+      // 博弈论反撞车：高独享潜力 + 保证形态不太离谱
+      baseQ = ev.antiCrowd * 1.25 + Math.min(ev.typicality, 75) * 0.45;
+    } else if (strategy === 'hot' || strategy === 'cold') {
+      // 权重采样已经体现偏向，只做极轻微形态防极端
+      baseQ = ev.typicality * 0.12;
+    }
+    candidates.push({ reds, key, ev, baseQ });
+  }
+
+  // 兜底（极端情况下避免空池）
+  while (candidates.length < 5) {
+    const reds = sampleWeighted(redW, 6, fixedBankers);
+    candidates.push({ reds, key: reds.map(pad2).join(','), ev: evaluateTicket(reds, 10, lastReds, stats.topHotRedSet), baseQ: 0 });
+  }
+
+  const chosenReds = [];
+  if (!coverRed) {
+    // 不做注间覆盖优化：按 baseQ + 适度随机性选 5 注
+    const ranked = candidates
+      .map(c => ({ c, s: c.baseQ + secureRandom() * (strategy === 'random' ? 100 : 18) }))
+      .sort((a, b) => b.s - a.s);
+    for (let i = 0; i < 5; i++) chosenReds.push(ranked[i].c.reds);
+  } else {
+    // 组合数学：贪心最大新球覆盖 + 最小注间重叠惩罚（固定胆码不计入重叠惩罚）
+    const bankerSet = new Set(fixedBankers);
+    const covered = new Set(fixedBankers);
+    const used = new Set();
+
+    for (let step = 0; step < 5; step++) {
+      let bestList = [];
+      for (let i = 0; i < candidates.length; i++) {
+        if (used.has(i)) continue;
+        const c = candidates[i];
+        let newCnt = 0;
+        for (let k = 0; k < 6; k++) if (!covered.has(c.reds[k])) newCnt++;
+        let maxOv = 0;
+        for (let j = 0; j < chosenReds.length; j++) {
+          let ov = 0;
+          for (let k = 0; k < 6; k++) {
+            const num = c.reds[k];
+            if (!bankerSet.has(num) && chosenReds[j].indexOf(num) !== -1) ov++;
+          }
+          if (ov > maxOv) maxOv = ov;
+        }
+        const coverBonus = step === 0 ? 0 : (newCnt * 11 - maxOv * maxOv * 14);
+        const totalScore = c.baseQ + coverBonus + secureRandom() * 8;
+        bestList.push({ i, totalScore });
+      }
+      bestList.sort((a, b) => b.totalScore - a.totalScore);
+      const pickIdx = bestList[Math.floor(secureRandom() * Math.min(3, bestList.length))].i;
+      used.add(pickIdx);
+      const picked = candidates[pickIdx];
+      chosenReds.push(picked.reds);
+      picked.reds.forEach(n => covered.add(n));
+    }
+  }
+
+  return chosenReds.map((reds, i) => ({
+    reds,
+    blue: blues[i],
+    eval: evaluateTicket(reds, blues[i], lastReds, stats.topHotRedSet)
+  }));
+}
+
+// ===== 双色球官方对奖引擎 =====
+function judgeBet(bet, draw) {
+  const drawRedSet = new Set(draw.reds);
+  const hitReds = bet.reds.filter(r => drawRedSet.has(r));
+  const hitBlue = bet.blue === draw.blue;
+  const rc = hitReds.length;
+  let level = 0, name = '未中奖', prize = 0, approx = false;
+  if (rc === 6 && hitBlue) { level = 1; name = '一等奖'; prize = 5000000; approx = true; }
+  else if (rc === 6) { level = 2; name = '二等奖'; prize = 150000; approx = true; }
+  else if (rc === 5 && hitBlue) { level = 3; name = '三等奖'; prize = 3000; }
+  else if (rc === 5 || (rc === 4 && hitBlue)) { level = 4; name = '四等奖'; prize = 200; }
+  else if (rc === 4 || (rc === 3 && hitBlue)) { level = 5; name = '五等奖'; prize = 10; }
+  else if (hitBlue) { level = 6; name = '六等奖'; prize = 5; }
+  return { hitReds, hitBlue, rc, level, name, prize, approx };
+}
+
+// ===== UI 渲染 =====
+const STRATEGY_META = {
+  random: {
+    name: '完全随机',
+    desc: '使用浏览器密码学安全随机数（crypto.getRandomValues）做严格等概率抽样，是最纯粹的基准对照组。'
+  },
+  hot: {
+    name: '贝叶斯热号',
+    desc: '对当前窗口做贝叶斯 Dirichlet 平滑估计，再按标准化 Z-score + Softmax 温度函数正向加权，避免小样本过拟合。'
+  },
+  cold: {
+    name: '冷号遗漏',
+    desc: '结合窗口低频贝叶斯估计与几何分布当前遗漏期数，使用与热号完全对称的 Softmax 权重（提醒：几何分布具有无记忆性，仅供娱乐）。'
+  },
+  balanced: {
+    name: '老彩民均衡',
+    desc: '基于 3527 期真实数据与超几何分布构建「典型集」对数似然模型，优选和值、奇偶、大小、三区、AC 值、重号与连号均处于历史高概率核心区的号码。'
+  },
+  anticrowd: {
+    name: '反撞车 EV',
+    desc: '行为经济学博弈策略：在保持形态常态的同时，刻意避开生日号（01–12）、顺子/等差、历史已开原号与大众热门组合，降低中大奖时平分奖池的概率。'
+  }
+};
+
+const WINDOW_NAMES = {
+  all: '全部历史',
+  ewma: '指数衰减(H=60)',
+  '100': '近100期',
+  '30': '近30期'
+};
+
+function renderLatestDraw() {
+  const latest = PARSED[PARSED.length - 1];
+  document.getElementById('latestLabel').textContent = '最新第 ' + latest.code + ' 期';
+  const box = document.getElementById('latestBalls');
+  box.innerHTML = '';
+  latest.reds.forEach(n => {
+    const s = document.createElement('span');
+    s.className = 'ball sm red'; s.textContent = pad2(n);
+    box.appendChild(s);
+  });
+  const plus = document.createElement('span'); plus.className = 'plus'; plus.textContent = '+';
+  box.appendChild(plus);
+  const b = document.createElement('span');
+  b.className = 'ball sm blue'; b.textContent = pad2(latest.blue);
+  box.appendChild(b);
+
+  // 更新对奖下拉框（最近 20 期）
+  const sel = document.getElementById('checkIssueSelect');
+  const prevVal = sel.value;
+  sel.innerHTML = '';
+  const recent = PARSED.slice(-20).reverse();
+  recent.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.code;
+    opt.textContent = '第 ' + d.code + ' 期（' + d.reds.map(pad2).join(' ') + ' + ' + pad2(d.blue) + '）';
+    sel.appendChild(opt);
+  });
+  if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
+
+  document.getElementById('noteCount').textContent = PARSED.length;
+  document.getElementById('noteLatest').textContent = latest.code;
+}
+
+function fillFreqList(id, items, fmtRight) {
+  const ul = document.getElementById(id);
+  ul.innerHTML = '';
+  items.forEach(it => {
+    const li = document.createElement('li');
+    const b = document.createElement('span'); b.className = 'b'; b.textContent = pad2(it.num);
+    const name = document.createElement('span'); name.textContent = it.num + ' 号';
+    const right = document.createElement('span'); right.className = 'c'; right.textContent = fmtRight(it);
+    li.appendChild(b); li.appendChild(name); li.appendChild(right);
+    ul.appendChild(li);
+  });
+}
+
+function renderStatsPanel() {
+  const s = activeStats();
+  const tag = WINDOW_NAMES[s.mode];
+  document.getElementById('redHotTitle').textContent = '🔥 红球贝叶斯热号（' + tag + '）';
+  document.getElementById('redColdTitle').textContent = '❄️ 红球贝叶斯冷号（' + tag + '）';
+  document.getElementById('blueHotTitle').textContent = '🔥 蓝球贝叶斯热号（' + tag + '）';
+  document.getElementById('blueColdTitle').textContent = '❄️ 蓝球贝叶斯冷号（' + tag + '）';
+
+  const redItems = s.redPost.map((p, i) => ({ num: i + 1, p, raw: s.redRaw[i], z: s.redZ[i] }));
+  const blueItems = s.bluePost.map((p, i) => ({ num: i + 1, p, raw: s.blueRaw[i], z: s.blueZ[i] }));
+
+  fillFreqList('redHot', redItems.slice().sort((a, b) => b.p - a.p).slice(0, 6),
+    it => (it.p * 100).toFixed(1) + '% · ' + it.raw + '次');
+  fillFreqList('redCold', redItems.slice().sort((a, b) => a.p - b.p).slice(0, 6),
+    it => (it.p * 100).toFixed(1) + '% · ' + it.raw + '次');
+  fillFreqList('blueHot', blueItems.slice().sort((a, b) => b.p - a.p).slice(0, 4),
+    it => (it.p * 100).toFixed(1) + '% · ' + it.raw + '次');
+  fillFreqList('blueCold', blueItems.slice().sort((a, b) => a.p - b.p).slice(0, 4),
+    it => (it.p * 100).toFixed(1) + '% · ' + it.raw + '次');
+
+  const redMissItems = OMISSION.redMiss.map((g, i) => ({
+    num: i + 1, g, avg: OMISSION.redAvg[i], surv: OMISSION.redSurv[i]
+  })).sort((a, b) => b.g - a.g).slice(0, 6);
+  const blueMissItems = OMISSION.blueMiss.map((g, i) => ({
+    num: i + 1, g, avg: OMISSION.blueAvg[i], surv: OMISSION.blueSurv[i]
+  })).sort((a, b) => b.g - a.g).slice(0, 4);
+
+  fillFreqList('redMissList', redMissItems,
+    it => '漏 ' + it.g + ' 期 · S=' + (it.surv * 100).toFixed(1) + '%');
+  fillFreqList('blueMissList', blueMissItems,
+    it => '漏 ' + it.g + ' 期 · S=' + (it.surv * 100).toFixed(1) + '%');
+
+  // 随机性假设检验卡片
+  const cards = document.getElementById('statCards');
+  cards.innerHTML =
+    '<div class="stat-card">' +
+      '<div class="k">红球卡方检验 (df=32)</div>' +
+      '<div class="v">χ² = ' + s.chi2Red.toFixed(2) + '</div>' +
+      '<div class="d">p = ' + s.pValRed.toFixed(3) + (s.pValRed >= 0.05 ? '（符合均匀）' : '（短期波动大）') + '</div>' +
+    '</div>' +
+    '<div class="stat-card">' +
+      '<div class="k">蓝球卡方检验 (df=15)</div>' +
+      '<div class="v">χ² = ' + s.chi2Blue.toFixed(2) + '</div>' +
+      '<div class="d">p = ' + s.pValBlue.toFixed(3) + (s.pValBlue >= 0.05 ? '（符合均匀）' : '（短期波动大）') + '</div>' +
+    '</div>' +
+    '<div class="stat-card">' +
+      '<div class="k">重号超几何检验</div>' +
+      '<div class="v">' + s.repMean.toFixed(3) + ' 个/期</div>' +
+      '<div class="d">理论 1.091 · p = ' + s.repP.toFixed(3) + '</div>' +
+    '</div>';
+
+  const allNormal = s.pValRed >= 0.05 && s.pValBlue >= 0.05 && s.repP >= 0.05;
+  const testScope = s.isEwma ? '全部历史原始样本（用于随机性检验）' : '「' + tag + '」';
+  document.getElementById('statVerdict').textContent = allNormal
+    ? '统计学结论（α = 0.05）：在' + testScope + '内，红球、蓝球频次分布及相邻期重号均未出现显著偏离（p ≥ 0.05），与独立均匀随机开奖假设一致。'
+    : '统计学提示（α = 0.05）：在' + testScope + '内存在个别指标 p < 0.05 的短期随机波动；多重检验下约有 5% 概率自然出现此类波动，不代表未来开奖会偏离均匀分布。';
+
+  document.getElementById('freqMeta').textContent =
+    '统计范围：第 ' + s.firstCode + ' 期 — 第 ' + s.lastCode + ' 期，共 ' + s.count + ' 期' +
+    (s.isEwma ? '（指数衰减半衰期 60 期，等效样本量 ' + s.nEff.toFixed(1) + ' 期）' : '');
+}
+
+// 胆码 / 旋转矩阵选择器
+function initRedPicker() {
+  const grid = document.getElementById('redPicker');
+  grid.innerHTML = '';
+  for (let n = 1; n <= 33; n++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pick-ball';
+    btn.textContent = pad2(n);
+    btn.dataset.num = String(n);
+    btn.addEventListener('click', () => {
+      if (selectedPicks.has(n)) {
+        selectedPicks.delete(n);
+        btn.classList.remove('on');
+      } else {
+        if (selectedPicks.size >= 12) {
+          toast('最多选择 12 个红球');
+          return;
+        }
+        selectedPicks.add(n);
+        btn.classList.add('on');
+      }
+      updatePickUI();
+    });
+    grid.appendChild(btn);
+  }
+}
+
+function updatePickUI() {
+  const cnt = selectedPicks.size;
+  const badge = document.getElementById('pickBadge');
+  const hint = document.getElementById('pickHint');
+  if (cnt === 0) {
+    badge.textContent = '';
+    hint.textContent = '选 1–5 个红球作为固定胆码；选 7–12 个启用 5 注旋转矩阵最优覆盖';
+  } else if (cnt <= 5) {
+    badge.textContent = '胆码模式 · 已选 ' + cnt + ' 球';
+    hint.textContent = '每注均包含你选定的 ' + cnt + ' 个红球胆码，其余由当前策略补齐';
+  } else if (cnt === 6) {
+    badge.textContent = '已选 6 球';
+    hint.textContent = '再多选 1 个可开启「7–12 球旋转矩阵 5 注缩水」，或减至 5 个作胆码';
+  } else {
+    badge.textContent = '旋转矩阵 · 已选 ' + cnt + ' 球';
+    hint.textContent = '将从这 ' + cnt + ' 个红球中用组合覆盖算法精选 5 注，最大化三球/两球覆盖率';
+  }
+}
+
+function syncStrategyControls() {
+  const strategy = document.querySelector('input[name="strategy"]:checked').value;
+  document.getElementById('strategyDesc').textContent = STRATEGY_META[strategy].desc;
+  document.getElementById('tempRow').style.display = (strategy === 'hot' || strategy === 'cold') ? 'flex' : 'none';
+  document.getElementById('coldModeRow').style.display = strategy === 'cold' ? 'flex' : 'none';
+}
+
+let lastBets = null;
+let lastCheckedDraw = null;
+
+function renderPortfolioBar(bets) {
+  const redUnion = new Set();
+  const blueSet = new Set();
+  let maxOv = 0, blueSmall = 0, blueOdd = 0, sumTyp = 0, sumEv = 0;
+  for (let i = 0; i < bets.length; i++) {
+    bets[i].reds.forEach(r => redUnion.add(r));
+    blueSet.add(bets[i].blue);
+    if (bets[i].blue <= 8) blueSmall++;
+    if (bets[i].blue % 2 === 1) blueOdd++;
+    sumTyp += bets[i].eval.typicality;
+    sumEv += bets[i].eval.antiCrowd;
+    for (let j = i + 1; j < bets.length; j++) {
+      let ov = 0;
+      for (let k = 0; k < 6; k++) if (bets[j].reds.indexOf(bets[i].reds[k]) !== -1) ov++;
+      if (ov > maxOv) maxOv = ov;
+    }
+  }
+  const bar = document.getElementById('portfolioBar');
+  bar.innerHTML =
+    '<span class="pill good">红球覆盖 ' + redUnion.size + '/33</span>' +
+    '<span class="pill">最大注间重合 ' + maxOv + ' 球</span>' +
+    '<span class="pill">蓝球 ' + blueSet.size + ' 枚 · 小' + blueSmall + '大' + (5 - blueSmall) + ' · 奇' + blueOdd + '偶' + (5 - blueOdd) + '</span>' +
+    '<span class="pill">均典型度 ' + Math.round(sumTyp / bets.length) + '%</span>' +
+    '<span class="pill gold">防撞车均分 ' + Math.round(sumEv / bets.length) + '</span>';
+}
+
+function renderBets(bets, checkedDraw) {
+  renderPortfolioBar(bets);
   const box = document.getElementById('bets');
   box.innerHTML = '';
+  const drawRedSet = checkedDraw ? new Set(checkedDraw.reds) : null;
+
   bets.forEach((bet, i) => {
+    const res = checkedDraw ? judgeBet(bet, checkedDraw) : null;
     const card = document.createElement('div');
-    card.className = 'bet';
-    card.style.animationDelay = (i * 0.05) + 's';
+    card.className = 'bet' + (res && res.level > 0 ? ' win' : '');
+    card.style.animationDelay = (i * 0.045) + 's';
+
     const head = document.createElement('div');
     head.className = 'bet-head';
     const no = document.createElement('span');
     no.className = 'bet-no'; no.textContent = '第 ' + (i + 1) + ' 注';
     head.appendChild(no);
+
+    const badges = document.createElement('div');
+    badges.className = 'bet-badges';
+    const bTip = document.createElement('span');
+    bTip.className = 'badge tip'; bTip.textContent = '典型度 ' + bet.eval.typicality + '%';
+    badges.appendChild(bTip);
+    const bEv = document.createElement('span');
+    bEv.className = 'badge ev'; bEv.textContent = '独享 ' + bet.eval.evGrade;
+    badges.appendChild(bEv);
+    if (res) {
+      const bP = document.createElement('span');
+      bP.className = res.level > 0 ? 'badge prize' : 'badge';
+      bP.textContent = res.level > 0
+        ? (res.name + (res.approx ? '（浮动大奖）' : ' ¥' + res.prize))
+        : ('中 ' + res.rc + ' 红 0 蓝');
+      badges.appendChild(bP);
+    }
+    head.appendChild(badges);
     card.appendChild(head);
+
     const balls = document.createElement('div');
     balls.className = 'balls';
     bet.reds.forEach(n => {
       const b = document.createElement('span');
-      b.className = 'ball red'; b.textContent = String(n).padStart(2, '0');
+      b.className = 'ball red' + (drawRedSet && drawRedSet.has(n) ? ' hit' : '');
+      b.textContent = pad2(n);
       balls.appendChild(b);
     });
     const plus = document.createElement('span'); plus.className = 'plus'; plus.textContent = '+';
     balls.appendChild(plus);
     const bb = document.createElement('span');
-    bb.className = 'ball blue'; bb.textContent = String(bet.blue).padStart(2, '0');
+    bb.className = 'ball blue' + (checkedDraw && checkedDraw.blue === bet.blue ? ' hit' : '');
+    bb.textContent = pad2(bet.blue);
     balls.appendChild(bb);
     card.appendChild(balls);
+
+    const f = bet.eval.features;
+    const met = document.createElement('div');
+    met.className = 'bet-metrics';
+    met.innerHTML =
+      '<span>和值 <b>' + f.sum + '</b></span>' +
+      '<span>奇偶 <b>' + f.odd + ':' + f.even + '</b></span>' +
+      '<span>大小 <b>' + f.small + ':' + f.big + '</b></span>' +
+      '<span>三区 <b>' + f.z1 + ':' + f.z2 + ':' + f.z3 + '</b></span>' +
+      '<span>AC <b>' + f.ac + '</b></span>' +
+      '<span>跨度 <b>' + f.span + '</b></span>' +
+      '<span>重号 <b>' + f.repeats + '</b></span>' +
+      '<span>邻号 <b>' + f.neighbors + '</b></span>' +
+      '<span>连号 <b>' + f.consecPairs + '</b></span>';
+    card.appendChild(met);
     box.appendChild(card);
   });
 }
 
-let lastBets = null;
+function checkAgainstIssue(code) {
+  if (!lastBets) return;
+  const draw = PARSED.find(d => d.code === code) || PARSED[PARSED.length - 1];
+  lastCheckedDraw = draw;
+  renderBets(lastBets, draw);
+
+  let totalPrize = 0, winCount = 0, hasFloat = false;
+  const hitSummary = [];
+  lastBets.forEach((bet, idx) => {
+    const r = judgeBet(bet, draw);
+    if (r.level > 0) {
+      winCount++;
+      totalPrize += r.prize;
+      if (r.approx) hasFloat = true;
+      hitSummary.push('第' + (idx + 1) + '注' + r.name);
+    }
+  });
+  const el = document.getElementById('checkSummary');
+  if (winCount > 0) {
+    el.className = 'check-summary has-win';
+    el.textContent = '核对第 ' + draw.code + ' 期：中奖 ' + winCount + ' 注（' + hitSummary.join('、') + '），' +
+      (hasFloat ? '含浮动大奖（参考估算约 ¥' + totalPrize.toLocaleString() + '）！' : '合计奖金 ¥' + totalPrize + '！');
+  } else {
+    el.className = 'check-summary';
+    el.textContent = '核对第 ' + draw.code + ' 期：本期 5 注暂未中奖，理性购彩，下期好运。';
+  }
+}
 
 function generate() {
   const strategy = document.querySelector('input[name="strategy"]:checked').value;
   const distinctBlue = document.getElementById('distinctBlue').checked;
-  lastBets = generateBets(strategy, distinctBlue);
-  render(lastBets);
+  const coverRed = document.getElementById('coverRed').checked;
+  const avoidHistDup = document.getElementById('avoidHistDup').checked;
+  const temp = document.querySelector('input[name="temp"]:checked').value;
+  const coldMode = document.querySelector('input[name="coldMode"]:checked').value;
+
+  if (selectedPicks.size === 6) {
+    toast('已选 6 球，先取前 5 球作胆码（选 7–12 球启用旋转矩阵）');
+  }
+
+  lastBets = generateBets({
+    strategy, distinctBlue, coverRed, avoidHistDup,
+    temp, coldMode, picks: selectedPicks
+  });
+  lastCheckedDraw = null;
+  renderBets(lastBets, null);
   document.getElementById('resultPanel').style.display = 'block';
-  const wtag = windowMode === '100' ? '近100期' : '全部历史';
-  document.getElementById('strategyLabel').textContent = '· ' + strategyNames[strategy] + ' · ' + wtag;
+  const modeTag = selectedPicks.size >= 7
+    ? '旋转矩阵(' + selectedPicks.size + '球)'
+    : (selectedPicks.size > 0 ? '胆码(' + Math.min(5, selectedPicks.size) + '球)' : STRATEGY_META[strategy].name);
+  document.getElementById('strategyLabel').textContent = '· ' + modeTag + ' · ' + WINDOW_NAMES[windowMode];
   document.getElementById('savedTime').textContent =
     '生成于 ' + new Date().toLocaleString('zh-CN', { hour12: false });
+  document.getElementById('checkSummary').className = 'check-summary';
+  document.getElementById('checkSummary').textContent = '选择开奖期号，可一键核对这 5 注的中奖结果。';
+
   try {
-    localStorage.setItem('ssq_last', JSON.stringify({ bets: lastBets, strategy, windowMode, ts: new Date().toISOString() }));
+    const latestCode = PARSED[PARSED.length - 1].code;
+    localStorage.setItem(LAST_KEY, JSON.stringify({
+      bets: lastBets.map(b => ({ reds: b.reds, blue: b.blue })),
+      strategy, windowMode, latestCode, ts: new Date().toISOString()
+    }));
   } catch (e) {}
 }
 
 function copyText() {
   if (!lastBets) return;
-  const strategy = strategyNames[document.querySelector('input[name="strategy"]:checked').value];
+  const strategy = document.querySelector('input[name="strategy"]:checked').value;
+  const modeTag = selectedPicks.size >= 7
+    ? '旋转矩阵(' + selectedPicks.size + '球)'
+    : (selectedPicks.size > 0 ? '胆码(' + Math.min(5, selectedPicks.size) + '球)' : STRATEGY_META[strategy].name);
   const now = new Date();
   const lines = lastBets.map((bet, i) =>
-    '第' + (i + 1) + '注：红 ' + bet.reds.map(n => String(n).padStart(2, '0')).join(' ') + '  蓝 ' + String(bet.blue).padStart(2, '0'));
-  const text = '双色球 5 注（' + strategy + '）\n' + now.toLocaleString('zh-CN', { hour12: false }) + '\n' + lines.join('\n') + '\n每注 2 元，共 10 元';
+    '第' + (i + 1) + '注：红 ' + bet.reds.map(pad2).join(' ') + '  蓝 ' + pad2(bet.blue));
+  const text = '双色球 5 注（' + modeTag + ' · ' + WINDOW_NAMES[windowMode] + '）\n' +
+    now.toLocaleString('zh-CN', { hour12: false }) + '\n' +
+    lines.join('\n') + '\n每注 2 元，共 10 元';
   function done() { toast('已复制到剪贴板'); }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
@@ -3952,11 +5153,143 @@ function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove('show'), 1600);
+  t._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ===== 无未来函数滚动回测（Walk-Forward Backtest）=====
+function runWalkForwardBacktest(N) {
+  const total = PARSED.length;
+  const start = Math.max(100, total - N);
+  const actualN = total - start;
+  const strategies = ['random', 'hot', 'cold', 'balanced', 'anticrowd'];
+  const summary = {};
+  strategies.forEach(st => {
+    summary[st] = { cost: 0, prize: 0, winDraws: 0, bestLevel: 99, hitBets: 0 };
+  });
+
+  // 维护严格截至 t-1 的增量频次与遗漏状态（杜绝未来函数）
+  const redCnt = new Array(33).fill(0);
+  const blueCnt = new Array(16).fill(0);
+  const redLast = new Array(33).fill(-1);
+  const blueLast = new Array(16).fill(-1);
+  const histSeen = new Set();
+
+  for (let i = 0; i < start; i++) {
+    const d = PARSED[i];
+    histSeen.add(d.redKey);
+    for (let k = 0; k < 6; k++) {
+      const idx = d.reds[k] - 1;
+      redCnt[idx]++;
+      redLast[idx] = i;
+    }
+    blueCnt[d.blue - 1]++;
+    blueLast[d.blue - 1] = i;
+  }
+
+  // 使用近 100 期滑动计数用于热/冷估计，保证每步 O(1) 增量更新
+  const win100Red = new Array(33).fill(0);
+  const win100Blue = new Array(16).fill(0);
+  const wStart = Math.max(0, start - 100);
+  for (let i = wStart; i < start; i++) {
+    const d = PARSED[i];
+    for (let k = 0; k < 6; k++) win100Red[d.reds[k] - 1]++;
+    win100Blue[d.blue - 1]++;
+  }
+
+  const N0 = 20;
+  for (let t = start; t < total; t++) {
+    const actual = PARSED[t];
+    const prevReds = PARSED[t - 1].reds;
+    const winLen = Math.min(100, t);
+    const redPost = win100Red.map(c => (c + N0 * (6 / 33)) / (winLen + N0));
+    const bluePost = win100Blue.map(c => (c + N0 / 16) / (winLen + N0));
+    const redZ = zScores(redPost);
+    const blueZ = zScores(bluePost);
+    const redMissZ = zScores(redLast.map(idx => t - 1 - idx));
+    const blueMissZ = zScores(blueLast.map(idx => t - 1 - idx));
+    const topHotSet = new Set(
+      redPost.map((p, i) => ({ num: i + 1, p })).sort((a, b) => b.p - a.p).slice(0, 6).map(x => x.num)
+    );
+
+    const mockStats = { redZ, blueZ, topHotRedSet: topHotSet };
+    const mockMiss = { redMissZ, blueMissZ };
+
+    for (let sIdx = 0; sIdx < strategies.length; sIdx++) {
+      const st = strategies[sIdx];
+      const { redW, blueW } = buildWeights(mockStats, mockMiss, st, 1.2, 'hybrid');
+      const blues = sampleBlues(blueW, true);
+      const bets = [];
+      const candCount = (st === 'balanced' || st === 'anticrowd') ? 24 : 5;
+      const cands = [];
+      for (let c = 0; c < candCount; c++) {
+        const reds = sampleWeighted(redW, 6);
+        let q = 0;
+        if (st === 'balanced' || st === 'anticrowd') {
+          const f = extractFeatures(reds, prevReds, histSeen);
+          const typ = typicalityPercentile(rawLogLikelihood(f, EMP_MODEL), EMP_MODEL);
+          q = st === 'balanced' ? typ : (antiCrowdScore(reds, 10, f, topHotSet) + typ * 0.35);
+        }
+        cands.push({ reds, q });
+      }
+      cands.sort((a, b) => b.q - a.q);
+      for (let i = 0; i < 5; i++) bets.push({ reds: cands[i].reds, blue: blues[i] });
+
+      const rec = summary[st];
+      rec.cost += 10;
+      let drawWon = false;
+      for (let i = 0; i < 5; i++) {
+        const r = judgeBet(bets[i], actual);
+        if (r.level > 0) {
+          drawWon = true;
+          rec.hitBets++;
+          rec.prize += r.prize;
+          if (r.level < rec.bestLevel) rec.bestLevel = r.level;
+        }
+      }
+      if (drawWon) rec.winDraws++;
+    }
+
+    // 用第 t 期更新历史，进入第 t+1 期
+    histSeen.add(actual.redKey);
+    for (let k = 0; k < 6; k++) {
+      const idx = actual.reds[k] - 1;
+      redCnt[idx]++;
+      redLast[idx] = t;
+      win100Red[idx]++;
+    }
+    blueCnt[actual.blue - 1]++;
+    blueLast[actual.blue - 1] = t;
+    win100Blue[actual.blue - 1]++;
+    if (t >= 100) {
+      const drop = PARSED[t - 100];
+      for (let k = 0; k < 6; k++) win100Red[drop.reds[k] - 1]--;
+      win100Blue[drop.blue - 1]--;
+    }
+  }
+
+  const levelNames = { 1: '一等奖', 2: '二等奖', 3: '三等奖', 4: '四等奖', 5: '五等奖', 6: '六等奖', 99: '无' };
+  let html = '<table class="bt-table"><thead><tr>' +
+    '<th>策略</th><th>投入</th><th>中奖额</th><th>返奖率</th><th>中奖期</th><th>最高奖</th>' +
+    '</tr></thead><tbody>';
+  strategies.forEach(st => {
+    const r = summary[st];
+    const roi = ((r.prize / r.cost) * 100).toFixed(1) + '%';
+    html += '<tr>' +
+      '<td>' + STRATEGY_META[st].name + '</td>' +
+      '<td>¥' + r.cost + '</td>' +
+      '<td>¥' + r.prize.toLocaleString() + '</td>' +
+      '<td>' + roi + '</td>' +
+      '<td>' + r.winDraws + '/' + actualN + '</td>' +
+      '<td>' + levelNames[r.bestLevel] + '</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  html += '<p class="note">回测区间：第 ' + PARSED[start].code + ' 期至第 ' + PARSED[total - 1].code +
+    ' 期（共 ' + actualN + ' 期，每期 5 注蓝球不重复）。固定小奖理论返奖率约 32%~35%，加上一二等奖浮动奖池后长期理论返奖率约 50%；各策略长期期望中奖率本质相同，短期差异属于随机波动。</p>';
+  document.getElementById('btOutput').innerHTML = html;
 }
 
 // ===== 在线更新最新开奖 =====
-// 多镜像自动切换：jsDelivr(国内可用) → gh-proxy → 原始 GitHub
 const DATA_BASES = [
   "https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/",
   "https://gh-proxy.com/https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/",
@@ -3968,7 +5301,6 @@ function setStatus(msg) {
   if (el) el.textContent = msg;
 }
 
-// 用 XMLHttpRequest（微信内置浏览器/老内核都支持，不依赖 fetch 和 AbortController）
 function xhrGet(url, ms) {
   return new Promise(function (resolve, reject) {
     var xhr = new XMLHttpRequest();
@@ -3998,6 +5330,27 @@ async function fetchJson(path, ms) {
   throw lastErr;
 }
 
+function saveExtraHistoryCache() {
+  try {
+    const extra = HISTORY.filter(s => Number(s.split('|')[0]) > Number(BUILTIN_LAST));
+    if (extra.length > 0) localStorage.setItem(CACHE_KEY, JSON.stringify(extra));
+  } catch (e) {}
+}
+
+function tryAutoCheckSaved() {
+  if (!lastBets) return;
+  try {
+    const raw = localStorage.getItem(LAST_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    const latest = PARSED[PARSED.length - 1];
+    if (saved && saved.latestCode && Number(latest.code) > Number(saved.latestCode)) {
+      document.getElementById('checkIssueSelect').value = latest.code;
+      checkAgainstIssue(latest.code);
+    }
+  } catch (e) {}
+}
+
 async function refreshLatest() {
   setStatus('正在检查最新开奖…');
   try {
@@ -4014,7 +5367,7 @@ async function refreshLatest() {
       const d = await fetchJson(y + '.json');
       for (const it of (d.data || [])) {
         if (Number(it.code) > lastCode && !existing.has(it.code)) {
-          fresh.push(it.code + '|' + it.red.map(n => String(n).padStart(2, '0')).join(',') + '|' + String(it.blue).padStart(2, '0'));
+          fresh.push(it.code + '|' + it.red.map(pad2).join(',') + '|' + pad2(it.blue));
         }
       }
     }
@@ -4023,42 +5376,78 @@ async function refreshLatest() {
       return;
     }
     HISTORY = HISTORY.concat(fresh).sort();
-    freqAll = buildFreq(HISTORY);
-    freq100 = buildFreq(HISTORY.slice(-100));
-    renderFreqPanel();
+    saveExtraHistoryCache();
+    rebuildAllModels();
+    renderLatestDraw();
+    renderStatsPanel();
+    tryAutoCheckSaved();
     setStatus('已更新 ' + fresh.length + ' 期，最新第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
     toast('已更新至第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期');
   } catch (e) {
-    setStatus('更新失败（离线或网络问题）· 内置：第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期');
+    setStatus('离线/网络暂不可用 · 当前第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
   }
 }
 
-// ===== 事件 =====
+// ===== 初始化与事件绑定 =====
+initRedPicker();
+syncStrategyControls();
+renderLatestDraw();
+renderStatsPanel();
+setStatus('当前第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
+
 document.getElementById('genBtn').addEventListener('click', generate);
 document.getElementById('copyBtn').addEventListener('click', copyText);
 document.getElementById('refreshBtn').addEventListener('click', refreshLatest);
-document.querySelectorAll('input[name="window"]').forEach(el =>
-  el.addEventListener('change', () => { windowMode = el.value; renderFreqPanel(); }));
+document.getElementById('checkBtn').addEventListener('click', () => {
+  checkAgainstIssue(document.getElementById('checkIssueSelect').value);
+});
+document.getElementById('clearPickBtn').addEventListener('click', () => {
+  selectedPicks.clear();
+  document.querySelectorAll('.pick-ball.on').forEach(el => el.classList.remove('on'));
+  updatePickUI();
+});
+document.getElementById('runBtBtn').addEventListener('click', () => {
+  const n = Number(document.querySelector('input[name="btN"]:checked').value) || 100;
+  document.getElementById('btOutput').innerHTML = '<p class="note">正在运行无未来函数回测…</p>';
+  setTimeout(() => runWalkForwardBacktest(n), 20);
+});
 
-// 恢复上次生成
+document.querySelectorAll('input[name="strategy"]').forEach(el =>
+  el.addEventListener('change', syncStrategyControls));
+document.querySelectorAll('input[name="window"]').forEach(el =>
+  el.addEventListener('change', () => { windowMode = el.value; renderStatsPanel(); }));
+
+// 恢复上次生成（兼容旧版 ssq_last 存储）
 (function restore() {
   try {
-    const raw = localStorage.getItem('ssq_last');
+    const raw = localStorage.getItem(LAST_KEY) || localStorage.getItem('ssq_last');
     if (!raw) return;
     const d = JSON.parse(raw);
     if (d.bets && d.bets.length === 5) {
-      lastBets = d.bets;
       const radio = document.querySelector('input[name="strategy"][value="' + d.strategy + '"]');
       if (radio) radio.checked = true;
-      if (d.windowMode) {
+      if (d.windowMode && WINDOW_NAMES[d.windowMode]) {
         const wr = document.querySelector('input[name="window"][value="' + d.windowMode + '"]');
-        if (wr) { wr.checked = true; windowMode = d.windowMode; renderFreqPanel(); }
+        if (wr) { wr.checked = true; windowMode = d.windowMode; }
       }
-      render(d.bets);
+      syncStrategyControls();
+      renderStatsPanel();
+
+      const stats = activeStats();
+      const lastReds = PARSED[PARSED.length - 1].reds;
+      lastBets = d.bets.map(b => ({
+        reds: b.reds,
+        blue: b.blue,
+        eval: evaluateTicket(b.reds, b.blue, lastReds, stats.topHotRedSet)
+      }));
+      renderBets(lastBets, null);
       document.getElementById('resultPanel').style.display = 'block';
-      document.getElementById('strategyLabel').textContent = '· ' + (strategyNames[d.strategy] || '');
+      document.getElementById('strategyLabel').textContent =
+        '· ' + ((STRATEGY_META[d.strategy] && STRATEGY_META[d.strategy].name) || '历史记录') +
+        ' · ' + (WINDOW_NAMES[windowMode] || '');
       document.getElementById('savedTime').textContent =
         '上次生成于 ' + new Date(d.ts).toLocaleString('zh-CN', { hour12: false }) + '（点击上方按钮可重新生成）';
+      tryAutoCheckSaved();
     }
   } catch (e) {}
 })();
