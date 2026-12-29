@@ -151,6 +151,7 @@
     transition: transform .06s ease, box-shadow .15s ease;
   }
   .btn:active { transform: scale(.985); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
   .btn.ghost {
     background: #fff; color: var(--red); border: 1.5px solid var(--red);
     box-shadow: none; margin-top: 10px; padding: 11px 14px; font-size: 14.5px;
@@ -292,7 +293,7 @@
     <div style="display:flex;align-items:center;gap:10px">
       <div style="flex:1">
         <div style="font-size:13px;font-weight:700;color:#444">开奖数据库</div>
-        <div style="font-size:12px;color:#8a8a98;margin-top:2px" id="dataStatus">内置：第 2026130 期 · 共 3527 期</div>
+        <div style="font-size:12px;color:#8a8a98;margin-top:2px" id="dataStatus">内置第 2026130 期 · 共 3527 期</div>
       </div>
       <button class="btn ghost sm" id="refreshBtn">刷新最新</button>
     </div>
@@ -4116,7 +4117,13 @@ function zScores(arr) {
 // ===== 历史数据解析、缓存与经验模型 =====
 const CACHE_KEY = 'ssq_cache_v1';
 const LAST_KEY = 'ssq_last_v2';
+const BUILTIN_COUNT = HISTORY.length;
 const BUILTIN_LAST = HISTORY[HISTORY.length - 1].split('|')[0];
+const DRAW_ROW_RE = /^\d{7}\|\d{2}(?:,\d{2}){5}\|\d{2}$/;
+
+function compareIssueRows(a, b) {
+  return Number(a.split('|')[0]) - Number(b.split('|')[0]);
+}
 
 function loadCachedHistory() {
   try {
@@ -4124,9 +4131,26 @@ function loadCachedHistory() {
     if (!raw) return;
     const cached = JSON.parse(raw);
     if (!Array.isArray(cached) || cached.length === 0) return;
+    const builtinNum = Number(BUILTIN_LAST);
     const existing = new Set(HISTORY.map(s => s.split('|')[0]));
-    const extra = cached.filter(s => typeof s === 'string' && !existing.has(s.split('|')[0]));
-    if (extra.length > 0) HISTORY = HISTORY.concat(extra).sort();
+    const extra = [];
+    for (let i = 0; i < cached.length; i++) {
+      const s = cached[i];
+      if (typeof s !== 'string' || !DRAW_ROW_RE.test(s)) continue;
+      const code = s.split('|')[0];
+      if (Number(code) > builtinNum && !existing.has(code)) {
+        existing.add(code);
+        extra.push(s);
+      }
+    }
+    if (extra.length > 0) {
+      HISTORY = HISTORY.concat(extra).sort(compareIssueRows);
+    }
+    if (extra.length === 0) {
+      localStorage.removeItem(CACHE_KEY);
+    } else if (extra.length !== cached.length) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(extra));
+    }
   } catch (e) {}
 }
 loadCachedHistory();
@@ -5289,11 +5313,12 @@ function runWalkForwardBacktest(N) {
   document.getElementById('btOutput').innerHTML = html;
 }
 
-// ===== 在线更新最新开奖 =====
+// ===== 在线更新最新开奖（多镜像并发竞速） =====
 const DATA_BASES = [
-  "https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/",
-  "https://gh-proxy.com/https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/",
-  "https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/"
+  { url: "https://gh-proxy.com/https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/", bust: true },
+  { url: "https://cdn.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/", bust: false },
+  { url: "https://fastly.jsdelivr.net/gh/wangdaodao/DoubleColorBall@main/data/", bust: false },
+  { url: "https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/", bust: true }
 ];
 
 function setStatus(msg) {
@@ -5301,39 +5326,107 @@ function setStatus(msg) {
   if (el) el.textContent = msg;
 }
 
-function xhrGet(url, ms) {
-  return new Promise(function (resolve, reject) {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true);
-    xhr.timeout = ms || 9000;
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) return;
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try { resolve(JSON.parse(xhr.responseText)); }
-        catch (e) { reject(e); }
-      } else {
-        reject(new Error('HTTP ' + xhr.status));
-      }
-    };
-    xhr.onerror = function () { reject(new Error('network')); };
-    xhr.ontimeout = function () { reject(new Error('timeout')); };
-    xhr.send();
-  });
+function formatDbStatus(prefix) {
+  const latestCode = HISTORY[HISTORY.length - 1].split('|')[0];
+  const total = HISTORY.length;
+  const detail = Number(latestCode) > Number(BUILTIN_LAST)
+    ? '内置第 ' + BUILTIN_LAST + ' 期 · 已补至第 ' + latestCode + ' 期 · 共 ' + total + ' 期'
+    : '内置第 ' + BUILTIN_LAST + ' 期 · 共 ' + total + ' 期';
+  return prefix ? (prefix + ' · ' + detail) : detail;
 }
 
-async function fetchJson(path, ms) {
-  var lastErr;
-  for (var i = 0; i < DATA_BASES.length; i++) {
-    try { return await xhrGet(DATA_BASES[i] + path, ms); }
-    catch (e) { lastErr = e; }
-  }
-  throw lastErr;
+function xhrGet(url, ms) {
+  var xhr = new XMLHttpRequest();
+  var promise = new Promise(function (resolve, reject) {
+    var settled = false;
+    function done(ok, val) {
+      if (settled) return;
+      settled = true;
+      if (ok) resolve(val); else reject(val);
+    }
+    try {
+      xhr.open('GET', url, true);
+      xhr.timeout = ms || 5000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            if (data && typeof data === 'object') done(true, data);
+            else done(false, new Error('invalid json'));
+          } catch (e) { done(false, e); }
+        } else {
+          done(false, new Error('HTTP ' + xhr.status));
+        }
+      };
+      xhr.onerror = function () { done(false, new Error('network')); };
+      xhr.ontimeout = function () { done(false, new Error('timeout')); };
+      xhr.onabort = function () { done(false, new Error('aborted')); };
+      xhr.send();
+    } catch (e) {
+      done(false, e);
+    }
+  });
+  promise.abort = function () {
+    try { xhr.abort(); } catch (e) {}
+  };
+  return promise;
+}
+
+function fetchJson(path, ms, validator) {
+  var timeoutMs = ms || 5000;
+  var bustParam = '?_t=' + Math.floor(Date.now() / 60000);
+  return new Promise(function (resolve, reject) {
+    var total = DATA_BASES.length;
+    var failed = 0;
+    var settled = false;
+    var lastErr = new Error('all mirrors failed');
+    var reqs = [];
+
+    function abortOthers(winnerIdx) {
+      for (var j = 0; j < reqs.length; j++) {
+        if (j !== winnerIdx && reqs[j] && reqs[j].abort) reqs[j].abort();
+      }
+    }
+
+    for (var i = 0; i < total; i++) {
+      (function (idx) {
+        var base = DATA_BASES[idx];
+        var fullUrl = base.url + path + (base.bust ? bustParam : '');
+        var req = xhrGet(fullUrl, timeoutMs);
+        reqs[idx] = req;
+        req.then(function (data) {
+          if (settled) return;
+          if (validator && !validator(data)) {
+            lastErr = new Error('unexpected schema');
+            failed++;
+            if (failed === total) {
+              settled = true;
+              reject(lastErr);
+            }
+            return;
+          }
+          settled = true;
+          abortOthers(idx);
+          resolve(data);
+        }, function (err) {
+          lastErr = err;
+          failed++;
+          if (!settled && failed === total) {
+            settled = true;
+            reject(lastErr);
+          }
+        });
+      })(i);
+    }
+  });
 }
 
 function saveExtraHistoryCache() {
   try {
     const extra = HISTORY.filter(s => Number(s.split('|')[0]) > Number(BUILTIN_LAST));
     if (extra.length > 0) localStorage.setItem(CACHE_KEY, JSON.stringify(extra));
+    else localStorage.removeItem(CACHE_KEY);
   } catch (e) {}
 }
 
@@ -5351,40 +5444,66 @@ function tryAutoCheckSaved() {
   } catch (e) {}
 }
 
+let isRefreshing = false;
+
 async function refreshLatest() {
-  setStatus('正在检查最新开奖…');
+  if (isRefreshing) return;
+  isRefreshing = true;
+  const btn = document.getElementById('refreshBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '刷新中…'; }
+  const curLatest = HISTORY[HISTORY.length - 1].split('|')[0];
+  setStatus('正在检查最新开奖…（当前第 ' + curLatest + ' 期）');
   try {
-    const idx = await fetchJson('index.json');
+    const idx = await fetchJson('index.json', 5000, function (d) {
+      return d && Array.isArray(d.years) && d.years.length > 0;
+    });
     const lastCode = Number(HISTORY[HISTORY.length - 1].split('|')[0]);
-    const years = ((idx && idx.years) || []).filter(y => Number(y.latestIssue) > lastCode).map(y => y.year);
+    const years = idx.years
+      .filter(function (y) { return Number(y.latestIssue) > lastCode; })
+      .map(function (y) { return y.year; });
     if (years.length === 0) {
-      setStatus('已是最新：第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
+      setStatus(formatDbStatus('已是最新'));
       return;
     }
-    const existing = new Set(HISTORY.map(s => s.split('|')[0]));
+    const yearResults = await Promise.all(years.map(function (y) {
+      return fetchJson(y + '.json', 5000, function (d) {
+        return d && Array.isArray(d.data);
+      });
+    }));
+    const existing = new Set(HISTORY.map(function (s) { return s.split('|')[0]; }));
     const fresh = [];
-    for (const y of years) {
-      const d = await fetchJson(y + '.json');
-      for (const it of (d.data || [])) {
-        if (Number(it.code) > lastCode && !existing.has(it.code)) {
-          fresh.push(it.code + '|' + it.red.map(pad2).join(',') + '|' + pad2(it.blue));
+    for (let i = 0; i < yearResults.length; i++) {
+      const items = yearResults[i].data || [];
+      for (let j = 0; j < items.length; j++) {
+        const it = items[j];
+        const code = String((it && it.code) || '').trim();
+        if (!code || Number(code) <= lastCode || existing.has(code)) continue;
+        if (!Array.isArray(it.red) || it.red.length !== 6) continue;
+        const reds = it.red.map(function (x) { return pad2(Number(x)); }).sort();
+        const row = code + '|' + reds.join(',') + '|' + pad2(Number(it.blue));
+        if (DRAW_ROW_RE.test(row)) {
+          existing.add(code);
+          fresh.push(row);
         }
       }
     }
     if (fresh.length === 0) {
-      setStatus('已是最新：第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
+      setStatus(formatDbStatus('已是最新'));
       return;
     }
-    HISTORY = HISTORY.concat(fresh).sort();
+    HISTORY = HISTORY.concat(fresh).sort(compareIssueRows);
     saveExtraHistoryCache();
     rebuildAllModels();
     renderLatestDraw();
     renderStatsPanel();
     tryAutoCheckSaved();
-    setStatus('已更新 ' + fresh.length + ' 期，最新第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
+    setStatus(formatDbStatus('已新增 +' + fresh.length + ' 期'));
     toast('已更新至第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期');
   } catch (e) {
-    setStatus('离线/网络暂不可用 · 当前第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
+    setStatus(formatDbStatus('暂未连上更新源'));
+  } finally {
+    isRefreshing = false;
+    if (btn) { btn.disabled = false; btn.textContent = '刷新最新'; }
   }
 }
 
@@ -5393,7 +5512,7 @@ initRedPicker();
 syncStrategyControls();
 renderLatestDraw();
 renderStatsPanel();
-setStatus('当前第 ' + HISTORY[HISTORY.length - 1].split('|')[0] + ' 期 · 共 ' + HISTORY.length + ' 期');
+setStatus(formatDbStatus());
 
 document.getElementById('genBtn').addEventListener('click', generate);
 document.getElementById('copyBtn').addEventListener('click', copyText);
